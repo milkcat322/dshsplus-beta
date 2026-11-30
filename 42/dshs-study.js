@@ -1,5 +1,5 @@
 // ============================================================
-// dshsplus — 계정 · 수행평가 공지 · 기한 알림
+// dshs+ — 계정 · 수행평가 공지 · 기한 알림
 // 시간표 기능은 이 파일 없이도 그대로 동작합니다.
 // ============================================================
 const CFG = window.DSHS_CONFIG || {};
@@ -257,12 +257,74 @@ async function startDemo() {
 function openStart() {
   const q = new URLSearchParams(location.search);
   const opened = q.get("view");
+  if (maybeConnect()) return;
   if (me?.is_admin) openAdminMoved();
   else if (me && opened === "assignments") openAsgLink(q.get("asg"));
   else if (me && opened === "cal") openStudy("cal");
   else if (me && opened === "todo") openStudy("todo");
   else if (me && opened === "feedback") openFeedbackLink();
   else if (me?.student_id) openMyTimetable();
+}
+
+// ---------- 밖의 프로그램 연결 (지금은 밤하늘만) ----------
+// 주소 ?connect=bamhaneul&state=<무작위> 로 들어오면 허락 화면을 띄우고, '허락'을 누르면 내 정보 API 열쇠(myapi.sql)를 하나 만들어
+// 그 프로그램으로 돌아갑니다. 열쇠를 복사해 붙여 넣지 않아도 되게 하려는 것.
+// - 돌아갈 주소는 CONNECT_APPS 에 적힌 것만 씁니다 (주소로 받은 값은 쓰지 않음 → 다른 사이트가 흉내 내 열쇠를 받아 갈 수 없음).
+// - 열쇠는 주소의 # 뒤에 실어 서버 기록에 남지 않게 하고, state 는 받은 그대로 돌려줘 그 프로그램이 자기가 시작한 연결인지 확인합니다.
+// - 로그인이 필요하면 로그인하고 돌아온 뒤 이어서 띄웁니다 (15분 안, 이 기기에만 `dshs-connect`).
+const CONNECT_APPS = { bamhaneul: { name: "밤하늘", subj: "밤하늘이", to: "밤하늘로", back: "https://bamhaneul-iota.vercel.app/" } };
+function pendingConnect() {
+  try {
+    const u = new URL(location.href), app = u.searchParams.get("connect");
+    if (app) {
+      const state = u.searchParams.get("state") || "";
+      u.searchParams.delete("connect"); u.searchParams.delete("state");
+      history.replaceState(null, "", u.pathname + u.search + u.hash);
+      if (CONNECT_APPS[app] && /^[A-Za-z0-9_-]{8,64}$/.test(state)) {
+        localStorage.setItem("dshs-connect", JSON.stringify({ app, state, at: Date.now() }));
+      }
+    }
+    const p = JSON.parse(localStorage.getItem("dshs-connect") || "null");
+    if (!p || !CONNECT_APPS[p.app] || Date.now() - p.at > 15 * 60 * 1000) { localStorage.removeItem("dshs-connect"); return null; }
+    return p;
+  } catch { return null; }
+}
+function maybeConnect() {
+  if (DEMO) return false;
+  const p = pendingConnect();
+  if (!p) return false;
+  const app = CONNECT_APPS[p.app];
+  if (!me) { toast(`로그인하면 ${app.name} 연결을 이어서 할게요`); return false; }
+  if (me.is_admin || !me.student_id) { localStorage.removeItem("dshs-connect"); return false; }
+  localStorage.removeItem("dshs-connect");   // 한 번만 묻습니다 (닫으면 그 프로그램에서 다시 시작)
+  const back = (frag) => { location.href = `${app.back}#${frag}&state=${encodeURIComponent(p.state)}`; };
+  openMyTimetable();
+  openSheet(`🔗 ${esc(app.name)} 연결`, `
+    <div class="asg-body">${esc(app.subj)} 내 수행평가 · 일정 · 할 일을 읽도록 허락할까요?<br>읽기만 되고 고칠 수는 없어요.</div>
+    <div class="study-foot" style="text-align:left">허락하면 ${esc(app.name)} 전용 열쇠가 하나 만들어져요 (열쇠는 5개까지).<br>그만 쓰려면 설정 → '내 정보 가져오기' → '내 열쇠 모두 없애기'를 누르세요.</div>
+    <div class="study-err" id="authErr"></div>
+    <button class="study-submit" id="cnOk">허락하고 ${esc(app.to)} 돌아가기</button>
+    <button class="study-btn wide no" id="cnNo" style="margin-top:6px">취소</button>`);
+  $("cnOk").onclick = async () => {
+    const ok = $("cnOk"), label = ok.textContent;
+    ok.disabled = true; ok.textContent = "연결하는 중…";
+    $("authErr").textContent = "";
+    let data, error;
+    try {
+      if (!sb) await sbWait;   // 지난 화면에서 바로 누르면 서버 연결이 아직 준비되지 않았을 수 있습니다
+      ({ data, error } = await sb.rpc("create_api_key", { p_label: app.name }));
+    } catch (e) { error = e; }
+    if (error || !data) {
+      ok.disabled = false; ok.textContent = label;
+      $("authErr").textContent = error?.message?.includes("5개")
+        ? "열쇠가 이미 5개예요. 설정 → '내 정보 가져오기' → '내 열쇠 모두 없애기'를 누른 뒤 다시 연결해 주세요"
+        : "열쇠를 만들지 못했어요. 잠시 뒤에 다시 해 주세요";
+      return;
+    }
+    back("dshs_key=" + encodeURIComponent(data));
+  };
+  $("cnNo").onclick = () => back("dshs_cancel=1");
+  return true;
 }
 
 // 답장 알림으로 들어오면 피드백 창을 엽니다 (주소의 view 는 지워 새로고침해도 다시 뜨지 않게)
@@ -600,13 +662,15 @@ function renderNav() {
   const open = $("studyView").style.display === "block";
   // 학생 계정은 맨 왼쪽에 "시간표" (내 시간표 · 검색). 관리자 계정은 관리자 사이트로 안내하는 버튼 하나만
   const tabs = me?.is_admin ? [["moved", "관리자 사이트로"]] : me?.student_id ? [["mytt", "시간표"], ...PAGES] : PAGES;
-  const on = (k) => (k === "mytt" ? !open && showingMyTimetable() : open && page === k);
+  const on = (k) => (k === "mytt" ? !open && showingMyTimetable() : open && (k === "do" ? isDo(page) : page === k));
   nav.innerHTML = me
     ? tabs.map(([k, label]) => {
-      const n = k === "notice" && !me.is_admin ? asgSoonCount() : 0;
+      const n = k === "do" && !me.is_admin ? asgSoonCount() : 0;
       return `<button class="study-btn${on(k) ? " primary" : ""}" data-page="${k}">${label}${n ? `<span class="tab-count">${n}</span>` : ""}</button>`;
     }).join("")
     : "";
+  const seg = document.querySelector("#studyView .do-seg");   // '할 것' 안쪽 숫자도 함께 갱신
+  if (seg && me && isDo(page)) { seg.outerHTML = doSegHtml(); bindDoSeg(); }
   // 설정(알림 · 학교 일정 · 계정)은 업데이트 옆에 늘 보입니다 (로그인 전에는 관리자 로그인을 여는 곳)
   const set = $("btnSettings");
   set.style.display = "";
@@ -798,7 +862,7 @@ async function maybeOnboard() {
   } else if (iosPushLater) {
     steps.push(`<b>알림 켜기</b>
       <div class="ev-hint">아이폰은 홈 화면에 추가한 앱에서만 알림을 켤 수 있어요</div>
-      <div class="onb-text">홈 화면에 생긴 <b>dshsplus</b> 아이콘으로 열고 <b>dshs.app 계정으로 시작하기</b>를 한 번 더 누르면, 여기서 알림을 켤 수 있어요</div>`);
+      <div class="onb-text">홈 화면에 생긴 <b>dshs+</b> 아이콘으로 열고 <b>dshs.app 계정으로 시작하기</b>를 한 번 더 누르면, 여기서 알림을 켤 수 있어요</div>`);
   }
   openSheet("앱처럼 쓰기", `
     <div class="asg-body">로그인했어요! 두 가지만 해 두면 더 편하게 쓸 수 있어요.</div>
@@ -880,7 +944,7 @@ function iosGuideHtml() {
   const share = (x, y, cls = "ig-ic") => `<g class="${cls}" transform="translate(${x} ${y})"><path d="M-6 -2 v10 h12 v-10"/><path d="M0 -10 v12 M-4 -6 l4 -4 l4 4"/></g>`;
   const plusBox = (x, y) => `<g class="ig-ic" transform="translate(${x} ${y})"><rect x="-7" y="-7" width="14" height="14" rx="3"/><path d="M0 -4 v8 M-4 0 h8"/></g>`;
   // 1. Safari 아래 막대의 공유 버튼
-  const s1 = `<rect class="ig-bg" x="8" y="10" width="224" height="34" rx="17"/><text class="ig-dim" x="120" y="31" text-anchor="middle">dshsplus</text>
+  const s1 = `<rect class="ig-bg" x="8" y="10" width="224" height="34" rx="17"/><text class="ig-dim" x="120" y="31" text-anchor="middle">dshs+</text>
     <rect class="ig-bg" x="8" y="52" width="224" height="34" rx="10"/>
     <g class="ig-ic"><path d="M36 62 l-6 7 l6 7"/><path d="M76 62 l6 7 l-6 7"/></g>
     ${share(120, 71, "ig-ic ig-hi")}<circle class="ig-ring" cx="120" cy="69" r="15"/>
@@ -895,7 +959,7 @@ function iosGuideHtml() {
     <text class="ig-dim" x="22" y="27">취소</text><text class="ig-t" x="120" y="27" text-anchor="middle">홈 화면에 추가</text>
     <text class="ig-hit" x="216" y="27" text-anchor="end">추가</text><rect class="ig-ring" x="186" y="12" width="38" height="22" rx="11"/>
     <rect class="ig-icon" x="22" y="44" width="30" height="30" rx="8"/><text class="ig-icon-t" x="37" y="64" text-anchor="middle">42</text>
-    <text class="ig-t" x="62" y="56">dshsplus</text><text class="ig-dim" x="62" y="71">https://dshsplus-beta.netlify.app</text>`;
+    <text class="ig-t" x="62" y="56">dshs+</text><text class="ig-dim" x="62" y="71">https://dshsplus-beta.netlify.app</text>`;
   return `<div class="ig">
     ${fig(s1, "Safari 아래쪽의 <b>공유</b> 버튼을 눌러요. 안 보이면 주소창 옆 <b>⋯</b> 를 먼저 눌러요", 1)}
     ${fig(s2, "목록을 아래로 내려 <b>홈 화면에 추가</b>를 눌러요", 2)}
@@ -1323,14 +1387,27 @@ function openAdminLogin() {
 function showErr(msg) { const e = $("authErr"); e.textContent = msg; e.classList.add("show"); }
 
 // ---------- 탭: 내 일정 · 수행평가 공지 · 할 일 ----------
-// exam: 기말고사 일정 (index.html 의 buildExamPanel). 시험이 끝나면 이 탭을 뺍니다
-const PAGES = [["cal", "내 일정"], ["notice", "수행평가"], ["todo", "할 일"], ["meal", "급식"], ["learn", "공부"], ["exam", "기말고사"]];
-const PAGE_VIEW = { cal: "feed", notice: "notice", todo: "todo", meal: "meal", learn: "learn", exam: "exam" };
+// 기말고사는 탭이 아니라 내 일정 안에 있습니다 (examEvents · examBanner). 예전 주소 ?view=exam 은 내 일정으로 열립니다
+// 수행평가 · 할 일은 위쪽 탭 하나('할 것', do)로 묶고 그 안에서 고릅니다 (doSegHtml). 화면(page) 이름 · 주소(?view=notice|todo)는 그대로입니다
+const PAGES = [["cal", "내 일정"], ["do", "할 것"], ["meal", "급식"], ["learn", "공부"]];
+const DO_PAGES = [["notice", "수행평가"], ["todo", "할 일"]];
+const bindDoSeg = () => document.querySelectorAll("#studyView [data-do]").forEach((b) => b.onclick = () => { if (b.dataset.do !== page) openStudy(b.dataset.do); });
+const DO_KEY = "dshs-do-tab";   // '할 것' 탭에서 마지막으로 본 쪽 (이 기기)
+const isDo = (p) => DO_PAGES.some(([k]) => k === p);
+function lastDo() { try { const v = localStorage.getItem(DO_KEY); return isDo(v) ? v : "notice"; } catch { return "notice"; } }
+function doSegHtml() {
+  const n = asgSoonCount();
+  return `<div class="seg do-seg">${DO_PAGES.map(([k, label]) =>
+    `<button class="seg-btn${page === k ? " on" : ""}" data-do="${k}">${label}${k === "notice" && n ? `<span class="tab-count">${n}</span>` : ""}</button>`).join("")}</div>`;
+}
+const PAGE_VIEW = { cal: "feed", notice: "notice", todo: "todo", meal: "meal", learn: "learn" };
 
 // 내 일정: 수행평가(내 분반 공지 + 내가 올린 것)와 개인 일정을 한 달력에 모두 보여줍니다
 function openStudy(p) {
   if (me?.is_admin) return openAdminMoved();
+  if (p === "do") p = lastDo();
   page = PAGE_VIEW[p] ? p : "cal";
+  if (isDo(page)) { try { localStorage.setItem(DO_KEY, page); } catch {} }
   view = PAGE_VIEW[page];
   destroyCal();
   $("result").classList.remove("show");
@@ -1340,7 +1417,6 @@ function openStudy(p) {
   document.body.classList.toggle("study-open", !!me?.student_id);
   if (page !== "cal") logFeature(page);   // 내 일정은 처음 열면 나오는 화면이라 세지 않습니다
   if (page === "learn") { renderLearn(); renderNav(); return; }   // 공부 탭은 서버 자료를 쓰지 않습니다
-  if (page === "exam") { renderExam(); renderNav(); return; }     // 기말고사 탭도 시간표(SCHOOL_DATA)만 씁니다
   if (page === "meal") { mealDay = null; renderMeal(); renderNav(); return; }   // 급식은 NEIS 에서 바로 받습니다 (열 때마다 다음 끼니 날로)
   renderStudy();
   renderNav();
@@ -1358,13 +1434,13 @@ function closeStudy() {
 }
 // 지금 view 에 맞춰 studyBody 를 다시 그립니다
 function rerender() {
-  if (view === "learn" || view === "meal" || view === "exam") return;   // 공부 · 급식 탭은 서버 자료를 쓰지 않습니다 (단어장 진행이 날아가지 않게)
+  if (view === "learn" || view === "meal") return;   // 공부 · 급식 탭은 서버 자료를 쓰지 않습니다 (단어장 진행이 날아가지 않게)
   if (view === "notice") renderNotice();
   else if (view === "todo") renderTodo();
   else renderList(view);
 }
 window.closeStudyView = closeStudy;
-// 인터넷이 없을 때 오프라인 안내의 '단어장' 버튼: 단어장은 서버 없이 동작하므로 공부 탭만 열어 줍니다 (북마크는 다시 연결되면 올림)
+// 인터넷이 없을 때 오프라인 안내의 '공부' 버튼: 공부 페이지는 서버 없이 동작하므로 공부 탭만 열어 줍니다 (북마크는 다시 연결되면 올림)
 window.openOfflineLearn = () => {
   destroyCal();
   page = "learn"; view = "learn";
@@ -1415,64 +1491,143 @@ window.learnBookmarks = {
 // ---------- 공부 ----------
 // 과목을 고르면 그 과목 단어장(vocab.html)을 아래에 띄웁니다. 단어장 안의 탭(학습 · 퀴즈 · 빈칸 · 배열 · 셀프 · 북마크)은
 // vocab.html 이 그리고, 기록 · 북마크는 이 기기에만 남습니다(localStorage). 과목을 늘리려면 vocab.html 의 SUBJECTS 와 여기에 함께 넣습니다.
-// ---------- 기말고사 ----------
-// 내 시간표의 과목으로 기말고사 일정을 보여 줍니다. 일정 · 모양은 index.html 의 EXAM_SCHEDULE · buildExamPanel
-function renderExam() {
-  const nm = (window.ID_TO_NAME || {})[String(me?.student_id)];
-  const body = nm && typeof window.buildExamPanel === "function"
-    ? window.buildExamPanel(nm)
-    : '<div class="study-empty">시간표에 내 정보가 없어 기말고사 일정을 보여 줄 수 없어요.</div>';
-  $("studyView").innerHTML = `
-    <div class="study-head">
-      <div>
-        <h2>기말고사</h2>
-        <div class="study-sub">내가 보는 시험 과목과 날짜별 시간표</div>
-      </div>
-      <button class="study-btn" onclick="closeStudyView()">✕ 닫기</button>
-    </div>
-    ${body}`;
+// ---------- 기말고사 (내 일정 안) ----------
+// 내가 보는 시험 과목을 내 일정 달력 · 목록에 시험 시각대로 넣고, 위쪽 한 줄(examBanner)이나 시험을 누르면 전체 시간표 창을 엽니다.
+// 일정 · 모양은 index.html 의 EXAM_SCHEDULE · myExams · buildExamPanel (시험이 끝나면 함께 지웁니다)
+const examName = () => (window.ID_TO_NAME || {})[String(me?.student_id)];
+function examList() {
+  const nm = examName();
+  return nm && typeof window.myExams === "function" ? window.myExams(nm) : [];
+}
+function examEvents() {
+  return examList().map((x, i) => ({
+    id: `exam:${i}`, title: `📝 ${x.name}`, start: x.start, end: x.end, allDay: false, editable: false,
+    classNames: ["c-school"], extendedProps: { kind: "exam" },
+  }));
+}
+function examAgenda() {
+  return examList().map((x, i) => ({
+    kind: "exam", id: String(i), title: `📝 ${x.name}`, at: new Date(x.start), end: new Date(x.end), allDay: false, done: false, color: "school", tag: x.band,
+  }));
+}
+function examBanner() {
+  const list = examList();
+  if (!list.length || typeof window.examDDay !== "function") return "";
+  const dd = window.examDDay();
+  if (dd.label === "종료") return "";
+  const next = list.find((x) => new Date(x.end) > new Date());
+  return `<button class="exam-hero exam-bar" id="examBar">
+    <span class="exam-dday">${dd.label}</span>
+    <span class="exam-hero-tx">
+      <span class="exam-hero-title">기말고사 · 내 시험 ${list.length}과목</span>
+      <span class="exam-hero-sub">${next ? `다음 시험 ${esc(next.date)}(${next.dow}) ${esc(next.band)} ${esc(next.name)}` : esc(dd.sub)}</span>
+    </span>
+    <span class="exam-bar-go" aria-hidden="true">›</span>
+  </button>`;
+}
+function openExam() {
+  const nm = examName();
+  if (!nm || typeof window.buildExamPanel !== "function") return;
+  logFeature("exam");
+  openSheet("기말고사", window.buildExamPanel(nm));
+  $("studyModal").querySelector(".study-sheet").classList.add("exam-wide");   // 넓은 화면에서는 가로로 긴 시험 시간표 (index.html 의 .exam-grid)
 }
 
+// 공부 탭은 모든 과목이 같은 틀을 씁니다: ① 과목 줄 → ② 파트 줄(선생님 · 교재, 하나뿐이어도 보임) + 새 창에서 크게 보기(page 가 있는 파트만. 단어장인 영어는 없음) → ③ 내용(iframe). sub 는 파트 버튼에 올려 두면 나오는 설명.
+// 과목 · 파트를 늘리려면 여기에 한 줄 더합니다 (예: 일반생물학에 다른 선생님 = parts 에 { id, name: "○○○T", sub, page: "bio2.html" }).
+//   page: 띄울 페이지 (?embed=1 로 엶 · 테마(vocabTheme)는 그 페이지가 함). 없으면 단어장 vocab.html#<파트 id>
+//   wide: 넓은 화면용 노트 → '공부' 제목 아래 한 줄에 'PC · 아이패드 권장'을 띄움 (learnHint)
+//   fill: 높이를 내용에 맞추지 않고 화면 높이의 테두리 틀 안에서 스크롤 (과목 또는 파트에 줌. 지금은 자료구조와 알고리즘 '코드 빈칸' — 목록 · 편집기가 있는 앱이라)
+//   href: '새 창에서 크게 보기'가 page 대신 열 주소 (지금 쓰는 파트 없음)
+// 파트 id 는 기기에 기억되므로(dshs-learn-subject) 바꾸지 않습니다. 새 페이지는 sw.js 의 PAGES 에도 넣습니다.
 const LEARN_SUBJECTS = [
-  { id: "atc", name: "학술영어 세미나", sub: "The Art of Thinking Clearly 어휘 · 문장 배열 · 문장 암기", emoji: "🧠" },
-  { id: "crit", name: "비판적 영어 읽기와 토론", sub: "필수동사 150개 · 필수형용사 100개", emoji: "⚖️" },
+  // 영어(단어장 vocab.html, 파트 atc · crit)는 2026-11-25 에 공부 탭에서 뺐다. vocab.html · learnBookmarks 는 남아 있어 이 줄을 되살리면 다시 보인다.
+  { id: "bio", name: "일반생물학", parts: [
+    { id: "bio", name: "손희창T", sub: "Ch17 유전자 발현 · Ch18 유전자 발현 조절 핵심 기작 애니메이션", page: "bio.html" },
+    { id: "bio2", name: "장은영T", sub: "Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화 정리 · 직접 해 보기", page: "bio2.html" },
+  ] },
+  { id: "calc", name: "미적분학Ⅱ", wide: true, parts: [
+    { id: "calc", name: "문세현T", sub: "미분에서 야코비안까지 · 개념의 흐름 노트", page: "calc.html" },
+    { id: "calc2", name: "전경아T", sub: "벡터장 미적분학 · 개념의 흐름 노트", page: "calc2.html" },
+  ] },
+  { id: "phys", name: "일반물리학Ⅱ", wide: true, parts: [
+    { id: "phys", name: "권진영T", sub: "맥스웰 방정식 · 전자기파 · 빛과 전자의 이중성 노트", page: "phys.html" },
+    { id: "phys2", name: "윤석민T", sub: "기하광학 · 파동광학 노트", page: "phys2.html" },
+  ] },
+  // 자료구조와 알고리즘: 파트가 선생님이 아니라 칸(코드 빈칸 · 원리 이해 — id 는 algograph 그대로)
+  { id: "algo", name: "자료구조와 알고리즘", wide: true, parts: [
+    { id: "algo", name: "코드 빈칸", sub: "기말 프린트 코드를 빈칸으로 · 직접 쓰고 컴파일 채점", page: "algo.html", fill: true },
+    { id: "algograph", name: "원리 이해", sub: "박지훈T 범위: 힙 · Union-Find · 트리 · MST · 위상정렬 · 최단거리를 한 단계씩", page: "algograph.html" },
+  ] },
 ];
-const LEARN_KEY = "dshs-learn-subject";
+const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
+const learnFind = (partId) => { for (const s of LEARN_SUBJECTS) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };
+const learnSrc = (p, embed = true) => p.page ? p.page + (embed ? "?embed=1" : "") : `vocab.html${embed ? "?embed=1" : ""}#${p.id}`;
 function learnSubject() {
   let id = null;
   try { id = localStorage.getItem(LEARN_KEY); } catch {}
-  return LEARN_SUBJECTS.some((s) => s.id === id) ? id : null;
+  return learnFind(id) ? id : null;
 }
+// 과목 줄 · 파트 줄 (모든 과목 공통)
+function learnRowsHtml(cur) {
+  const at = learnFind(cur);
+  return `
+    <div class="study-row learn-subjects">
+      ${LEARN_SUBJECTS.map((s) => `<button class="study-btn${at?.s === s ? " primary" : ""}" data-learn="s:${s.id}">${esc(s.name)}</button>`).join("")}
+    </div>
+    ${at ? `<div class="study-row learn-subjects learn-parts">
+      ${at.s.parts.map((p) => `<button class="study-btn${p === at.p ? " on" : ""}" data-learn="${p.id}" title="${esc(p.sub)}">${esc(p.name)}</button>`).join("")}
+      ${at.p.page ? `<a class="study-btn primary learn-out" href="${at.p.href || learnSrc(at.p, false)}" target="_blank" rel="noopener">↗ 새 창<span>에서 크게 보기</span></a>` : ""}
+    </div>
+    ${at.s.wide ? `<div class="learn-hint-m">${learnHint(at)}</div>` : ""}` : ""}`;
+}
+// '공부' 제목 아래 한 줄: 넓은 화면용 노트(wide)면 PC · 아이패드 권장을 강조 (폰은 제목 줄이 숨겨져 있어 파트 줄 아래 .learn-hint-m 에 한 번 더)
+function learnHint(at) { return !at ? "공부할 과목을 골라요" : at.s.wide ? `<b class="learn-wide">💻 PC · 아이패드 권장</b> 노트가 넓어서 큰 화면에서 보기 좋아요` : "과목과 파트를 위에서 골라요"; }
 function renderLearn(pick) {
-  if (pick) { try { localStorage.setItem(LEARN_KEY, pick); } catch {} }
+  // 과목을 고르면 그 과목에서 마지막으로 보던 파트를, 처음이면 첫 파트를 엽니다
+  if (pick?.startsWith("s:")) {
+    const s = LEARN_SUBJECTS.find((x) => x.id === pick.slice(2));
+    let last = null;
+    try { last = localStorage.getItem(LEARN_KEY + "-" + s?.id); } catch {}
+    pick = (s?.parts.find((x) => x.id === last) || s?.parts[0])?.id;
+  }
+  if (pick && learnFind(pick)) {
+    try { localStorage.setItem(LEARN_KEY, pick); localStorage.setItem(LEARN_KEY + "-" + learnFind(pick).s.id, pick); } catch {}
+  }
   const cur = learnSubject();
+  const at = learnFind(cur);
   const frame = $("learnFrame");
-  // 이미 단어장이 떠 있으면 다시 만들지 않고 과목만 바꿉니다 (푸는 중이던 화면 유지)
-  if (cur && frame) {
-    $("studyView").querySelectorAll("[data-learn]").forEach((b) => b.classList.toggle("primary", b.dataset.learn === cur));
-    try { frame.contentWindow.vocabSubject(cur); } catch { frame.src = `vocab.html?embed=1#${cur}`; }
+  const bind = () => $("studyView").querySelectorAll("button[data-learn]").forEach((b) => b.onclick = () => renderLearn(b.dataset.learn));
+  // 이미 떠 있으면 다시 만들지 않고 줄과 내용만 바꿉니다 (단어장은 푸는 중이던 화면 유지)
+  // 스크롤 방식(fill)이 다른 과목으로 바꾸면 틀을 새로 만듭니다
+  const fill = !!(at?.p.fill ?? at?.s.fill);
+  if (at && frame && frame.classList.contains("fill") === fill && $("learnRows")) {
+    $("learnRows").innerHTML = learnRowsHtml(cur);
+    if ($("learnHint")) $("learnHint").innerHTML = learnHint(at);
+    bind();
+    // 다른 페이지로 바뀌면 주소를 새로, 단어장 과목끼리는 화면을 유지한 채 과목만
+    const src = learnSrc(at.p), samePage = src.split(/[?#]/)[0] === (frame.getAttribute("src") || "").split(/[?#]/)[0];
+    if (!samePage) frame.src = src;
+    else if (src.startsWith("vocab.html")) { try { frame.contentWindow.vocabSubject(cur); } catch { frame.src = src; } }
     return;
   }
   $("studyView").innerHTML = `
     <div class="study-head">
       <div>
         <h2>공부</h2>
-        <div class="study-sub">${cur ? "과목을 바꾸려면 위에서 골라요" : "공부할 과목을 골라요"}</div>
+        <div class="study-sub" id="learnHint">${learnHint(at)}</div>
       </div>
       <button class="study-btn" onclick="closeStudyView()">✕ 닫기</button>
     </div>
-    <div class="study-row learn-subjects">
-      ${LEARN_SUBJECTS.map((s) => `<button class="study-btn${s.id === cur ? " primary" : ""}" data-learn="${s.id}">${s.emoji} ${esc(s.name)}</button>`).join("")}
-    </div>
-    ${cur
-      ? `<iframe id="learnFrame" class="learn-frame" src="vocab.html?embed=1#${cur}" title="단어장" scrolling="no"></iframe>`
+    <div id="learnRows">${learnRowsHtml(cur)}</div>
+    ${at
+      ? `<iframe id="learnFrame" class="learn-frame${fill ? " fill" : ""}" src="${learnSrc(at.p)}" title="공부"${fill ? "" : ' scrolling="no"'}></iframe>`
       : `<div class="learn-pick">${LEARN_SUBJECTS.map((s) => `
-          <button class="asg-card learn-card" data-learn="${s.id}">
-            <span class="learn-emoji">${s.emoji}</span>
-            <span><span class="asg-title">${esc(s.name)}</span><span class="study-sub">${esc(s.sub)}</span></span>
+          <button class="asg-card learn-card" data-learn="s:${s.id}">
+            <span><span class="asg-title">${esc(s.name)}</span><span class="study-sub">${esc(s.parts.map((p) => p.name).join(" · "))}</span></span>
           </button>`).join("")}</div>`}
-    <div class="study-foot">북마크는 계정에 저장돼 다른 기기에서도 보여요. 퀴즈 기록은 이 기기에만 남아요</div>`;
-  $("studyView").querySelectorAll("[data-learn]").forEach((b) => b.onclick = () => renderLearn(b.dataset.learn));
+`;
+  bind();
 }
 
 // ---------- 급식 ----------
@@ -1583,15 +1738,19 @@ function renderStudy() {
       </div>
       <button class="study-btn" onclick="closeStudyView()">✕ 닫기</button>
     </div>
+    ${isDo(page) ? doSegHtml() : ""}
     ${page === "cal" ? `<div class="study-row">
       <button class="study-btn primary" id="btnEv">+ 일정 추가</button>
     </div>
+    ${examBanner()}
     <div id="dshsHint"></div>` : ""}
     ${page === "notice" ? `<div class="study-row">
       <button class="study-btn primary" id="btnNew">+ 수행평가 추가</button>
     </div>` : ""}
     <div id="studyBody"><div class="study-empty">불러오는 중…</div></div>`;
   if ($("btnEv")) $("btnEv").onclick = () => openEventForm(null);
+  if ($("examBar")) $("examBar").onclick = openExam;
+  bindDoSeg();
   paintDshs();
   if ($("btnNew")) $("btnNew").onclick = () => openNewForm();   // 클릭 이벤트가 "고칠 공지" 로 넘어가지 않게
 }
@@ -1726,7 +1885,7 @@ function renderList(mode) {
           `<button class="seg-btn${tab === k ? " on" : ""}" data-seg="${k}">${label}</button>`).join("")}</div>
       </div>
     </div>${legendHtml()}` +
-    (tab === "list" ? listHtml([...agenda(), ...acadAgenda()].sort(byAgenda)) : `<div class="fc-host" id="calHost"><div class="study-empty">달력 불러오는 중…</div></div>`);
+    (tab === "list" ? listHtml([...agenda(), ...acadAgenda(), ...examAgenda()].sort(byAgenda)) : `<div class="fc-host" id="calHost"><div class="study-empty">달력 불러오는 중…</div></div>`);
   body.querySelectorAll("[data-seg]").forEach((b) => b.onclick = () => switchTab(b.dataset.seg));
   body.querySelectorAll("[data-nav]").forEach((b) => b.onclick = () => fc && fc[b.dataset.nav]());
   bindRows(body);
@@ -1745,6 +1904,7 @@ function openItem(kind, id) {
   if (kind === "asg") openAsgDetail(findAsg(id));
   else if (kind === "sch") openSchoolDetail(cache.school.find((x) => x.id === id));
   else if (kind === "tt") return;
+  else if (kind === "exam") openExam();
   else if (kind === "acad") openAcadDetail(acadList.find((e) => e.id === id));
   else if (kind === "dshs") openDshsDetail(dshs.items.find((r) => r.uid === id));
   else if (kind === "todo") { const t = findTodo(id); if (t) t.shared ? openSharedTodo(t) : openTodoForm(t); }
@@ -1826,7 +1986,7 @@ async function mountCal() {
       : { html: `<span class="fcx-wd">${arg.date.toLocaleDateString("ko-KR", { weekday: "short" })}</span><span class="fcx-daynum">${arg.date.getDate()}</span>` },
     // 월 보기 칸의 "29일" → "29". 주·3일 보기의 종일 칸에는 날짜를 다시 쓰지 않습니다
     dayCellContent: (arg) => arg.view.type === "dayGridMonth" ? String(arg.date.getDate()) : "",
-    events: (info, ok) => ok([...ttEvents(info.start, info.end), ...acadEvents(info.start, info.end), ...fcEvents()]),
+    events: (info, ok) => ok([...ttEvents(info.start, info.end), ...acadEvents(info.start, info.end), ...examEvents(), ...fcEvents()]),
     eventContent: fcContent,
     datesSet: (arg) => { fcDate = arg.view.currentStart; const t = $("calTitle"); if (t) t.textContent = arg.view.title; },
     dateClick: (arg) => {
@@ -1928,7 +2088,7 @@ async function moveEvent(arg) {
     });
   }
   // 학교 일정 · 학사일정은 학생이 옮길 수 없습니다 (관리자 사이트에서 고침)
-  if (kind === "acad" || kind === "sch") { arg.revert(); return; }
+  if (kind === "acad" || kind === "sch" || kind === "exam") { arg.revert(); return; }
   // 지난 일정을 미래로 옮기면 완료를 취소합니다 (함께하는 친구 체크는 DB 트리거가 풉니다).
   // 미래 일정끼리 옮기는 건 완료 여부를 건드리지 않습니다.
   const ev = cache.events.find((x) => x.id === id);
@@ -2049,7 +2209,7 @@ function timeLabel(it) {
 }
 
 // 일정 종류 이름. 모든 일정은 같은 모양이고 색으로만 구분합니다 (범례 · 목록의 회색 글씨)
-const KIND_LABEL = { asg: "수행평가", todo: "할 일", todoTogether: "함께하는 할 일", ev: "내 일정", sch: "학교 일정", acad: "학교 일정", dshs: "dshs.app 신청" };
+const KIND_LABEL = { asg: "수행평가", todo: "할 일", todoTogether: "함께하는 할 일", ev: "내 일정", sch: "학교 일정", acad: "학교 일정", exam: "기말고사", dshs: "dshs.app 신청" };
 function legendHtml() {
   const kinds = [["asg", "c-asg"], ["todo", "c-mint"], ["todoTogether", "c-blue"], ["ev", "c-violet"], ["sch", "c-school"], ["dshs", "c-dshs"]];
   return `<div class="kind-legend">${kinds.map(([k, c]) => `<span class="kl ${c}"><i></i>${KIND_LABEL[k]}</span>`).join("")}</div>`;
@@ -2058,7 +2218,7 @@ function legendHtml() {
 function row(it) {
   const d = it.kind === "asg" && !it.done ? dueInfo(it.at) : null;
   return `<div class="ev-row c-${it.color}${it.done ? " done" : ""}">
-    ${it.kind === "sch" || it.kind === "acad" || it.kind === "dshs" ? `<span class="ev-dot" aria-hidden="true"></span>`
+    ${it.kind === "sch" || it.kind === "acad" || it.kind === "exam" || it.kind === "dshs" ? `<span class="ev-dot" aria-hidden="true"></span>`
       : `<button class="ev-check" data-chk="${it.kind}:${it.id}" aria-label="완료 표시"${it.auto
       ? ' disabled title="지난 일정은 자동으로 완료돼요"' : ""}>${it.done ? "✓" : ""}</button>`}
     <button class="ev-main" data-open="${it.kind}:${it.id}">
@@ -3230,12 +3390,14 @@ function openSettings() {
     <div class="ev-title">${esc(me.name)}</div>
     <div class="ev-meta">${esc(me.username)}</div>
     <div id="dshsLinkBox">${dshsLinkHtml()}</div>
+    ${apiKeyHtml()}
     <button class="study-btn wide" id="doLogout">로그아웃</button>`);
   $("setPush").onchange = togglePush;
   paintPush(); refreshPush();
   bindSeatSetting();
   bindCalSettings();
   bindDshsLink();
+  bindApiKey();
   // 연결 상태를 아직 모르면(일정 탭을 열기 전) 서버에 물어보고 그 칸만 다시 그립니다
   if (dshs.linked === null) loadDshs({ force: true }).then(() => {
     const box = $("dshsLinkBox");
@@ -3247,6 +3409,47 @@ function openSettings() {
   bindTheme();
   bindHomeGuide();
   bindAdminTap();
+}
+
+// 설정 창의 '내 정보 가져오기' (myapi.sql): 열쇠를 만들어 내가 만든 다른 프로그램에 넣으면 내 정보만 읽기 전용으로 받아 갑니다.
+// 열쇠 원문은 만들 때 한 번만 보이고 서버에는 sha256 만 남습니다. 읽는 쪽은 POST /rest/v1/rpc/api_me (헤더 apikey · x-api-key)
+function apiKeyHtml() {
+  if (DEMO) return "";
+  return `<details class="api-key" style="margin:14px 0">
+    <summary class="ev-hint" style="cursor:pointer">내 정보 가져오기 (개발하는 친구용)</summary>
+    <div class="study-foot" style="text-align:left">열쇠를 만들어 내가 만든 프로그램에 넣으면 내 수행평가 · 일정 · 할 일을 읽어 갈 수 있어요. 읽기만 되고 고칠 수는 없어요.<br>
+      열쇠를 가진 사람은 내 정보를 볼 수 있으니 다른 사람에게 주지 마세요.</div>
+    <div id="apiKeyOut"></div>
+    <button class="study-btn wide" id="apiKeyNew">열쇠 만들기</button>
+    <button class="study-btn wide no" id="apiKeyDrop" style="margin-top:6px">내 열쇠 모두 없애기</button>
+  </details>`;
+}
+function bindApiKey() {
+  const mk = $("apiKeyNew"), drop = $("apiKeyDrop");
+  if (!mk) return;
+  mk.onclick = async () => {
+    mk.disabled = true;
+    const { data, error } = await sb.rpc("create_api_key");
+    mk.disabled = false;
+    if (error || !data) return toast(error?.message?.includes("5개") ? "열쇠는 5개까지예요. 모두 없앤 뒤 다시 만들어 주세요" : "열쇠를 만들지 못했어요", true);
+    const url = `${window.DSHS_CONFIG.SUPABASE_URL}/rest/v1/rpc/api_me`;
+    $("apiKeyOut").innerHTML = `<div class="asg-body" style="margin:8px 0">지금만 볼 수 있어요. 복사해서 안전한 곳에 두세요.</div>
+      <input class="study-input" id="apiKeyVal" readonly value="${esc(data)}" style="width:100%;font-family:monospace;font-size:12px">
+      <button class="study-btn wide" id="apiKeyCopy" style="margin:6px 0">열쇠 복사</button>
+      <div class="study-foot" style="text-align:left;word-break:break-all">주소 (POST): ${esc(url)}<br>헤더: apikey = 사이트 공개 키, x-api-key = 내 열쇠</div>`;
+    $("apiKeyVal").onfocus = (e) => e.target.select();
+    $("apiKeyCopy").onclick = async () => {
+      try { await navigator.clipboard.writeText(data); toast("열쇠를 복사했어요"); }
+      catch { $("apiKeyVal").focus(); toast("복사하지 못했어요. 길게 눌러 복사해 주세요", true); }
+    };
+  };
+  drop.onclick = async () => {
+    if (!confirm("내 열쇠를 모두 없앨까요? 이 열쇠를 쓰던 프로그램은 더 읽지 못해요.")) return;
+    const { data, error } = await sb.rpc("revoke_api_keys");
+    if (error) return toast("열쇠를 없애지 못했어요", true);
+    $("apiKeyOut").innerHTML = "";
+    toast(data ? `열쇠 ${data}개를 없앴어요` : "없앨 열쇠가 없어요");
+  };
 }
 
 // 설정 창의 연결 버튼, 또는 내 위치 줄의 '다시 연결' 버튼
@@ -3360,7 +3563,11 @@ function newHandoff() {
 // 카카오톡 안 브라우저: dshs.app 로그인(Google 로그인)을 Google 이 앱 안 브라우저에서 막으므로 기본 브라우저로 엽니다.
 // (index.html 이 열 때도 한 번 기본 브라우저로 보냄. 그게 안 됐을 때 로그인 버튼에서 다시)
 const inKakao = () => /KAKAOTALK/i.test(navigator.userAgent);
-const leaveHow = (handoff) => (inKakao() ? "kakao" : handoff ? "popup" : "page");   // 로그인 이탈 기록용
+// 아이패드 홈 화면 앱(iPadOS 26): 새 창(팝업)으로 연 dshs.app 로그인이 앱으로 돌아오지 않아(2026-11-24 로그) 같은 화면에서 다녀옵니다.
+// 아이패드는 Safari 처럼 Mac 으로 자신을 알리므로 터치 화면인 Mac 도 아이패드로 봅니다. 아이폰 앱은 새 창 방식이 잘 되어 그대로.
+const isIPad = () => /iPad/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const samePageLogin = (handoff) => !!handoff && isIPad();
+const leaveHow = (handoff) => (inKakao() ? "kakao" : samePageLogin(handoff) ? "app-page" : handoff ? "popup" : "page");   // 로그인 이탈 기록용
 const kakaoOutside = (url) => `kakaotalk://web/openExternal?url=${encodeURIComponent(url)}`;
 
 // 앱: 로그인 화면을 새 창으로 열어 두었다가, 로그인이 끝나면 앱이 그 창을 닫습니다.
@@ -3371,6 +3578,13 @@ function openDshsLogin(url, handoff) {
     return;
   }
   if (!handoff) { location.href = url; return; }
+  // 아이패드 앱: 이 화면에서 로그인 화면으로 갔다가 돌아와(?dshs=app) sessionStorage 의 handoff 로 이어서 받습니다
+  if (samePageLogin(handoff)) {
+    try { sessionStorage.setItem(DSHS_HAND_KEY, JSON.stringify(waitHandoff.h)); } catch {}
+    waitHandoff();   // iPadOS 가 로그인 화면을 앱 밖(Safari)에서 열어 이 화면이 남아 있어도, 앱으로 돌아오면 결과를 받아 로그인합니다
+    location.href = url;
+    return;
+  }
   const w = window.open(url, "_blank");
   if (w) waitHandoff.win = w;
   else {
@@ -3527,7 +3741,7 @@ function openSchoolDetail(e) {
 // 분반에 공지된 것 + 내가 올렸지만 아직 승인 안 된(또는 반려된) 것. 내 것은 승인과 상관없이 나에게 보입니다.
 const noticeItems = () => [...cache.items, ...(cache.mine || []).filter((a) => a.status !== "approved")].sort(byDue);
 // 위: 다가오는 수행평가 전체를 한 줄씩 (많아도 한눈에). 아래: 과목 블록을 누르면 그 아래에 그 과목 공지.
-let openSubj = null;    // 고른 과목 이름
+let pastOpen = false;  // 지난 수행평가 칸을 펼쳤는지 (다시 그려도 유지)
 const ASG_SORT_KEY = "dshs-asg-sort";
 let asgSort = (() => { try { return localStorage.getItem(ASG_SORT_KEY) === "subject" ? "subject" : "due"; } catch { return "due"; } })();
 
@@ -3566,18 +3780,13 @@ function renderNotice() {
   view = "notice";
   const body = $("studyBody");
   const now = new Date();
-  const subjects = noticeSubjects(now);
-  const picked = subjects.find((sj) => sj.name === openSubj);
+  // 과목 카드 묶음은 없앴습니다 (위 목록의 '과목별' 정렬과 같은 내용). 지난 수행평가만 접힌 칸으로 남깁니다
+  const past = noticeItems().filter((a) => dueMs(a) < +now).reverse().slice(0, 10);
   body.innerHTML =
     allAsgHtml(now) +
-    `<div class="study-section">과목별 수행평가</div>` +
-    `<div class="subj-grid">${subjects.map(subjBlock).join("")}</div>` +
-    `<div id="subjDetail">${picked ? subjDetail(picked) : `<div class="subj-hint">과목을 누르면 그 과목 수행평가가 여기에 보여요</div>`}</div>`;
-  body.querySelectorAll("[data-subj]").forEach((b) => b.onclick = () => {
-    openSubj = openSubj === b.dataset.subj ? null : b.dataset.subj;
-    renderNotice();
-    if (openSubj) $("subjDetail").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  });
+    (past.length ? `<details class="asg-past"${pastOpen ? " open" : ""}><summary>지난 수행평가 <small>최근 ${past.length}건</small></summary>${past.map((a) => card(a, { check: true })).join("")}</details>` : "");
+  const pd = body.querySelector(".asg-past");
+  if (pd) pd.ontoggle = () => { pastOpen = pd.open; };
   body.querySelectorAll("[data-adone]").forEach((b) => b.onclick = () => toggleDone("asg", b.dataset.adone));
   body.querySelectorAll("[data-asort]").forEach((b) => b.onclick = () => {
     asgSort = b.dataset.asort;
@@ -3585,44 +3794,6 @@ function renderNotice() {
     renderNotice();
   });
   bindRows(body);
-}
-
-// 내 과목(관리자는 전체 과목)마다 공지를 묶습니다. 남은 공지가 있는 과목을 마감 가까운 순으로 위에.
-function noticeSubjects(now) {
-  return asgSubjects().map((name) => {
-    const items = noticeItems().filter((a) => a.subject === name);
-    const up = items.filter((a) => dueMs(a) >= +now);   // 마감 일시 없는 공지는 끝나지 않은 것으로
-    const left = up.filter((a) => !cache.done.has(a.id));
-    const bans = [...new Set(myClasses.filter((c) => c.subject === name).map((c) => c.ban))];
-    return {
-      name, up, left,
-      past: items.filter((a) => dueMs(a) < +now).reverse().slice(0, 5),
-      ban: me.student_id ? bans.join(", ") : `${bans.length}개 분반`,
-    };
-  }).sort((x, y) =>
-    (!x.left.length - !y.left.length) ||
-    (x.left.length ? byDue(x.left[0], y.left[0]) : 0) ||
-    x.name.localeCompare(y.name, "ko"));
-}
-
-function subjBlock(sj) {
-  const next = sj.left[0] ? asgDue(sj.left[0]) : null;
-  return `<button class="subj-box${sj.left.length ? " has" : ""}${openSubj === sj.name ? " on" : ""}" data-subj="${esc(sj.name)}" aria-pressed="${openSubj === sj.name}">
-    <span class="subj-name">${esc(sj.name)}</span>
-    <span class="subj-ban">${esc(sj.ban)}</span>
-    <span class="subj-meta">${next
-      ? `<span class="due-badge ${next.tone}">${next.label}</span>${sj.left.length}건`
-      : sj.up.length ? "모두 완료" : "없음"}</span>
-  </button>`;
-}
-
-function subjDetail(sj) {
-  return `<div class="subj-detail">
-    <div class="study-section">${esc(sj.name)} · ${esc(sj.ban)} 수행평가</div>
-    ${sj.up.length ? sj.up.map((a) => card(a, { check: true })).join("")
-      : `<div class="study-empty">다가오는 수행평가가 없어요.</div>`}
-    ${sj.past.length ? `<div class="study-section">지난 수행평가</div>` + sj.past.map((a) => card(a, { check: true })).join("") : ""}
-  </div>`;
 }
 
 // ---------- 할 일 탭 ----------
@@ -3738,11 +3909,15 @@ function renderTodo() {
       <input class="study-input" id="tdTitle" maxlength="200" placeholder="할 일을 적고 Enter">
       <button class="study-btn primary" id="tdAdd">추가</button>
     </div>
-    ${todayList.length || open.length ? `<div class="td-todaybox">
+    <div class="td-todaybox">
       <div class="study-section td-head">오늘 할 일 ${todayList.length}개</div>
       ${todayList.length ? todayList.map((t) => todoRow(t)).join("")
-        : `<div class="td-today-empty">할 일 옆 '오늘'을 누르면 여기에 모여요</div>`}
-    </div>` : ""}
+        : `<div class="td-today-empty">아래에 바로 적거나, 할 일 옆 '오늘'을 누르면 여기에 모여요</div>`}
+      <div class="todo-add td-today-add">
+        <input class="study-input" id="tdTodayTitle" maxlength="200" placeholder="오늘 할 일을 적고 Enter">
+        <button class="study-btn" id="tdTodayAdd">추가</button>
+      </div>
+    </div>
     ${together.length ? `<div class="td-togetherbox">
       <div class="study-section td-head">함께하는 할 일 ${together.length}개</div>
       ${together.map((t) => todoRow(t)).join("")}
@@ -3766,19 +3941,25 @@ function renderTodo() {
   });
   body.querySelectorAll("[data-tgedit]").forEach((b) => b.onclick = () => openGroupForm(groups.find((g) => g.id === b.dataset.tgedit)));
   body.querySelectorAll("[data-tgrip]").forEach((h) => h.onpointerdown = (e) => startTodoDrag(e, h));
-  const add = async () => {
-    const title = $("tdTitle").value.trim();
-    if (!title) return $("tdTitle").focus();
-    $("tdAdd").disabled = true;
-    const { data, error } = await sb.from("todos").insert({ title }).select().single();
-    $("tdAdd").disabled = false;
-    if (error) return toast("추가하지 못했어요", true);
-    cache.todos.push(data);
-    renderTodo();
-    $("tdTitle").focus();
+  // 위 칸은 그냥 할 일, '오늘 할 일' 칸의 입력은 오늘(today_on)로 정해 바로 넣습니다
+  const bindAdd = (inp, btn, today) => {
+    const add = async () => {
+      const title = $(inp).value.trim();
+      if (!title) return $(inp).focus();
+      $(btn).disabled = true;
+      const row = today ? { title, today_on: dayKey(new Date()) } : { title };
+      const { data, error } = await sb.from("todos").insert(row).select().single();
+      $(btn).disabled = false;
+      if (error) return toast("추가하지 못했어요", true);
+      cache.todos.push(data);
+      renderTodo();
+      $(inp).focus();
+    };
+    $(btn).onclick = add;
+    $(inp).onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) add(); };
   };
-  $("tdAdd").onclick = add;
-  $("tdTitle").onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) add(); };
+  bindAdd("tdTitle", "tdAdd", false);
+  bindAdd("tdTodayTitle", "tdTodayAdd", true);
   body.querySelectorAll("[data-tchk]").forEach((b) => b.onclick = () => toggleTodo(b.dataset.tchk));
   body.querySelectorAll("[data-tedit]").forEach((b) => b.onclick = () => {
     const t = findTodo(b.dataset.tedit);

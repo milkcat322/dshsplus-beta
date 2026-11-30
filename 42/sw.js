@@ -1,6 +1,6 @@
 // 나의 시간표 — 서비스 워커
 // 시간표 내용을 바꾼 뒤에는 아래 CACHE 버전 숫자를 꼭 올려주세요.
-const CACHE = 'dshs-study-v173-p202611170030';
+const CACHE = 'dshs-study-v256-p202611301346';
 
 const SHELL = [
   './',
@@ -9,7 +9,12 @@ const SHELL = [
   './config.js',
   './dshs-study.js',
   './updates.js',
+  './learn-track.js',
   './vocab.html',
+  './bio.html',
+  './bio2.html',
+  './bio-book.js',
+  './algograph.html',
   './icon-144.png',
   './icon-192.png',
   './icon-256.png',
@@ -20,6 +25,9 @@ const SHELL = [
   './apple-touch-icon.png',
   './favicon-32.png'
 ];
+
+// index.html 이 아닌 따로 된 페이지 (navigate 요청에 그 파일을 줌)
+const PAGES = ['vocab', 'bio', 'bio2', 'calc', 'calc2', 'phys', 'phys2', 'algo', 'algograph'];
 
 // 캐시해도 되는 외부 정적 파일 서버 (버전이 URL 에 박혀 있어 내용이 바뀌지 않음)
 const STATIC_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net', 'esm.sh'];
@@ -102,8 +110,10 @@ self.addEventListener('fetch', e => {
   // 새 버전은 sw.js 의 CACHE 가 바뀌면 브라우저가 알아채 install 에서 새로 받고, 페이지가 알아서 다시 엽니다(index.html).
   // 그래서 프론트 파일을 고치면 CACHE 버전을 꼭 올려야 합니다.
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
-    // 공부 탭 단어장은 따로 된 페이지라 index.html 대신 그 파일을 줍니다 (주소의 ?embed=1 은 빼고 찾음)
-    if (url.pathname.endsWith('/vocab.html')) { e.respondWith(cacheFirst(req, './vocab.html')); return; }
+    // 공부 탭의 따로 된 페이지(단어장 · 일반생물학 · 미적분학Ⅱ)는 index.html 대신 그 파일을 줍니다 (주소의 ?embed=1 은 빼고 찾음).
+    // Netlify 가 링크를 확장자 없는 주소(/calc2)로 바꾸기도 해서 둘 다 알아봅니다. 미적분학Ⅱ · 일반물리학Ⅱ 는 파일이 커서 SHELL 에 넣지 않고 처음 열 때 받아 둡니다.
+    const page = PAGES.find(p => url.pathname.endsWith('/' + p + '.html') || url.pathname.endsWith('/' + p));
+    if (page) { e.respondWith(cacheFirst(req, './' + page + '.html')); return; }
     e.respondWith(cacheFirst(req, './index.html'));
     return;
   }
@@ -124,7 +134,7 @@ self.addEventListener('fetch', e => {
 
 // ---------- 웹 푸시 ----------
 self.addEventListener('push', e => {
-  let d = { title: 'dshsplus', body: '새 알림이 있어요', url: './' };
+  let d = { title: 'dshs+', body: '새 알림이 있어요', url: './' };
   try { if (e.data) d = { ...d, ...e.data.json() }; } catch (err) { if (e.data) d.body = e.data.text(); }
   e.waitUntil(self.registration.showNotification(d.title, {
     body: d.body,

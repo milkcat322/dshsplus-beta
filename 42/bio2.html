@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일반생물학 · 장은영T 진화 · 계통발생 · 개체군의 진화</title>
+<script>
+// dshs42.app '공부' 탭 → 일반생물학 → 장은영T (bio2.html?embed=1). Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화.
+// 공부 탭 안에서는 사이트 밝기(data-tone)를 따르고 높이를 내용에 맞춘다 (bio.html 과 같은 방식). 따로 열면 기기 설정을 따른다.
+window.BIO_EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
+window.vocabTheme = function () {
+  if (!window.BIO_EMBED) return;
+  try {
+    const tone = window.parent.document.documentElement.dataset.tone === 'light' ? 'light' : 'dark';
+    const r = document.documentElement;
+    r.dataset.theme = tone; r.style.colorScheme = tone;
+    if (window.frameElement) window.frameElement.style.colorScheme = tone;
+  } catch (e) {}
+};
+if (window.BIO_EMBED) { document.documentElement.classList.add('embed'); window.vocabTheme(); }
+</script>
+<style>
+:root{--bg:#f7f8fb;--ink:#1b1e25;--sub:#5d6474;--line:rgba(20,26,40,.13);--card:#fff;--soft:rgba(20,26,40,.045);
+  --acc:#2a7f62;--acc-bg:rgba(42,127,98,.13);--warn:#b7791f;--warn-bg:rgba(220,150,30,.15);--bad:#c2334f;--bad-bg:rgba(194,51,79,.12);--ok:#178a55;--ok-bg:rgba(23,138,85,.13);
+  --c21:#c0532d;--c22:#3d5a80;--c23:#7b4fa0;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121418;--ink:#e8eaef;--sub:#a2a9b8;--line:rgba(255,255,255,.13);--card:#1b1e25;--soft:rgba(255,255,255,.05);
+  --acc:#56c49b;--acc-bg:rgba(86,196,155,.16);--warn:#f2c46b;--warn-bg:rgba(242,196,107,.14);--bad:#ff8a9e;--bad-bg:rgba(255,138,158,.14);--ok:#5fd59a;--ok-bg:rgba(95,213,154,.15);
+  --c21:#f08a5d;--c22:#8fb3e6;--c23:#c3a1ea;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121418;--ink:#e8eaef;--sub:#a2a9b8;--line:rgba(255,255,255,.13);--card:#1b1e25;--soft:rgba(255,255,255,.05);
+  --acc:#56c49b;--acc-bg:rgba(86,196,155,.16);--warn:#f2c46b;--warn-bg:rgba(242,196,107,.14);--bad:#ff8a9e;--bad-bg:rgba(255,138,158,.14);--ok:#5fd59a;--ok-bg:rgba(95,213,154,.15);
+  --c21:#f08a5d;--c22:#8fb3e6;--c23:#c3a1ea;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15.5px/1.65 "Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;padding:24px 16px 48px}
+html.embed body{background:transparent;padding:4px 0 16px}
+.wrap{max-width:1100px;margin:0 auto}
+h1{font-size:clamp(24px,3.6vw,34px);margin:0 0 6px;letter-spacing:-.4px;line-height:1.2}
+h1 .en{font-size:.55em;color:var(--sub);font-weight:600;margin-left:6px}
+.lead{color:var(--sub);margin:0 0 14px;font-size:14.5px}
+.home{display:inline-block;margin-bottom:10px;text-decoration:none;color:var(--acc);font-weight:700}
+button{font:inherit;color:inherit;cursor:pointer}
+.chs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;position:sticky;top:0;z-index:3;padding:8px 0;background:var(--bg)}
+html.embed .chs{position:static;background:transparent}
+.chs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 15px;font-weight:700;font-size:14.5px}
+.chs button.on{color:#fff;border-color:transparent}
+.chs button[data-ch="21"].on{background:var(--c21)}.chs button[data-ch="22"].on{background:var(--c22)}.chs button[data-ch="23"].on{background:var(--c23)}
+section.ch{--c:var(--acc)}
+#c21{--c:var(--c21)}#c22{--c:var(--c22)}#c23{--c:var(--c23)}
+.chhead{border-left:5px solid var(--c);padding:2px 0 2px 14px;margin:4px 0 14px}
+.chhead h2{margin:0;font-size:22px}
+.chhead p{margin:2px 0 0;color:var(--sub);font-size:14px}
+details.sec{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 12px;overflow:hidden}
+details.sec>summary{list-style:none;cursor:pointer;padding:12px 16px;font-weight:800;font-size:16.5px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";color:var(--c);transition:transform .2s;display:inline-block}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>summary .en{font-weight:500;color:var(--sub);font-size:13.5px}
+.body{padding:0 16px 14px}
+.body h4{margin:14px 0 6px;font-size:15px;color:var(--c)}
+.body ul{margin:4px 0;padding-left:20px}
+.body li{margin:3px 0}
+.key{background:var(--acc-bg);border-radius:10px;padding:9px 12px;margin:8px 0}
+.trap{background:var(--bad-bg);border-radius:10px;padding:9px 12px;margin:8px 0}
+.trap b:first-child{color:var(--bad)}
+.star{color:var(--warn);font-weight:800}
+.en2{color:var(--sub);font-size:.9em}
+.tw{overflow-x:auto}
+table.t{border-collapse:collapse;font-size:14px;margin:6px 0 8px;width:100%}
+table.t th,table.t td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+table.t th{background:var(--soft);color:var(--sub);font-weight:700;white-space:nowrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.grid2{grid-template-columns:1fr}}
+.box{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+.box h5{margin:0 0 6px;font-size:14.5px}
+/* 구조로 정리: 항목(dl.st) · 흐름(.flow) · 번호(ol.nums) */
+dl.st{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:5px 14px;margin:7px 0 4px;align-items:baseline}
+dl.st>dt{font-weight:800;color:var(--c);font-size:.94em}
+dl.st>dd{margin:0}
+@media(max-width:520px){dl.st{grid-template-columns:1fr;gap:1px}dl.st>dd{margin:0 0 6px 10px}}
+.flow{display:flex;flex-direction:column;align-items:flex-start;margin:7px 0 6px}
+.flow>span{border-left:3px solid var(--c);padding:1px 0 1px 10px}
+.flow>span+span::before{content:"↓";display:block;color:var(--c);font-weight:800;margin:0 0 1px -8px;line-height:1.2}
+ol.nums{margin:6px 0 4px;padding-left:24px}
+ol.nums li{margin:3px 0}
+.key>b.h,.trap>b.h{display:block}
+.box dl.st{grid-template-columns:minmax(72px,max-content) minmax(0,1fr)}
+/* 그림 */
+:root{--b1:#e07a5f;--b2:#4a90c2;--b3:#5fae86;--b4:#d9a441;--mk:#e5383b}
+figure.viz{margin:12px 0;text-align:center}
+svg.viz{width:100%;height:auto;display:block;margin:0 auto;background:var(--soft);border-radius:10px}
+svg.viz text{fill:var(--ink);font-family:inherit;font-size:13px}
+svg.viz .ln{fill:none;stroke:var(--sub);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+svg.viz .mut{fill:var(--sub)}
+svg.viz .ar{fill:none;stroke:var(--sub);stroke-width:2;marker-end:url(#arh)}
+figure.viz figcaption{color:var(--sub);font-size:13.5px;margin-top:6px}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;justify-content:center;font-size:13px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+table.mat td:not(:first-child),table.mat th:not(:first-child){text-align:center}
+/* 마인드맵 탭 */
+svg.mm .lf{cursor:pointer}
+svg.mm .lf:hover text{text-decoration:underline}
+#mmPop{position:absolute;inset:0;min-height:100%;background:rgba(0,0,0,.45);z-index:50}
+#mmPop[hidden]{display:none}
+#mmPop .mmp-box{max-width:520px;margin:40px auto 0;width:calc(100% - 32px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:5px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#mmPop .mmp-h{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px 4px;font-size:16.5px}
+#mmPop .mmp-x{border:0;background:transparent;font-size:18px;color:var(--sub);cursor:pointer;min-height:36px;padding:0 8px}
+#mmPop .mmp-b{padding:2px 16px 16px;font-size:15px;line-height:1.65}
+#mmPop .mmp-b p{margin:4px 0}
+#mmPop .mmdl{margin:4px 0;display:grid;gap:2px}
+#mmPop .mmdl dt{font-weight:800;margin-top:8px}
+#mmPop .mmdl dd{margin:0;color:var(--ink)}
+body{position:relative}
+.mm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:4px 0 22px}
+svg.mm{display:block;width:100%;height:auto;min-width:720px;max-width:1000px;margin:0 auto}
+svg.mm .br{cursor:pointer}
+svg.mm .br:hover rect{filter:brightness(1.12)}
+h3.mmh{margin:6px 0 2px;font-size:18px}
+p.mmhint{color:var(--sub);font-size:14px;margin:0 0 10px}
+.chs button[data-ch="mm"].on{background:var(--acc)}
+#cmm{--c:var(--acc)}
+/* 직접 해 보기 */
+.lab{border:1.5px dashed var(--c);border-radius:14px;padding:12px;margin:12px 0;background:var(--card)}
+.lab>.lt{font-weight:800;margin:0 0 4px}
+.lab>.lt::before{content:"🧪 "}
+.lab .hint{color:var(--sub);font-size:13.5px;margin:0 0 8px}
+.btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.btn{border:1px solid var(--line);background:var(--soft);border-radius:9px;padding:6px 12px;font-size:14px;font-weight:700}
+.btn.on,.btn.pri{background:var(--c);border-color:var(--c);color:#fff}
+svg.fig{width:100%;height:auto;display:block;background:var(--soft);border-radius:10px}
+svg.fig text{fill:var(--ink);font-family:inherit}
+.out{font-variant-numeric:tabular-nums;background:var(--soft);border-radius:9px;padding:8px 10px;margin-top:6px;font-size:14px}
+input[type=number],input[type=text]{font:inherit;width:90px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{accent-color:var(--c)}
+/* O/X */
+.ox{list-style:none;padding:0;margin:6px 0}
+.ox li{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:6px 0;background:var(--card)}
+.ox .q{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.ox .q span{flex:1 1 240px}
+.ox .q button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:38px;height:32px;font-weight:800}
+.ox .a{display:none;margin-top:6px;font-size:14px;color:var(--sub)}
+.ox li.done .a{display:block}
+.ox li.right{border-color:var(--ok);background:var(--ok-bg)}
+.ox li.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;font-size:14px}
+.terms div{border:1px solid var(--line);border-radius:8px;padding:5px 9px;background:var(--card)}
+.terms i{font-style:normal;color:var(--sub);font-size:.88em;display:block}
+.pick{display:flex;gap:6px;flex-wrap:wrap}
+.pick button{border:1px solid var(--line);background:var(--soft);border-radius:8px;padding:5px 10px;font-weight:700}
+.pick button.right{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.pick button.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body><div class="wrap">
+<a class="home" id="bioHome" href="./" hidden>← dshs+</a>
+<script>
+// 공부 탭 밖에서 열렸을 때만 보이는 버튼. 사이트의 '새 창에서 크게 보기'로 열린 창이면 사이트로 가지 않고 이 창을 닫음 (사이트가 두 번 열리지 않게)
+(function () {
+  if (window.BIO_EMBED) return;
+  var a = document.getElementById("bioHome"); if (!a) return;
+  var fromSite = false;
+  try { fromSite = !!document.referrer && new URL(document.referrer).origin === location.origin; } catch (e) {}
+  a.hidden = false;
+  if (!fromSite) return;
+  a.textContent = "✕ 이 창 닫기";
+  a.addEventListener("click", function (e) {
+    e.preventDefault();
+    window.close();
+    setTimeout(function () { a.textContent = "이 창을 닫으면 사이트로 돌아가요"; }, 300);
+  });
+})();
+</script>
+<h1>진화 · 계통발생 · 개체군의 진화 <span class="en">장은영T</span></h1>
+<p class="lead">캠벨 Ch 21 · 22 · 23 핵심 개념을 절마다 정리했어요. 🧪 칸은 값을 바꾸거나 눌러서 직접 확인해 보는 곳이고, 단원 끝에 자주 틀리는 O/X 가 있어요. <span class="star">★</span> = 수업에서 강조한 부분.</p>
+<div class="chs" role="group" aria-label="단원"><button data-ch="21">Ch 21 진화</button><button data-ch="22">Ch 22 계통발생</button><button data-ch="23">Ch 23 개체군의 진화</button><button data-ch="mm">🗺 마인드맵</button></div>
+
+<!-- ═══════════════ 마인드맵 ═══════════════ -->
+<section class="ch" id="cmm" hidden>
+<div class="chhead"><h2>마인드맵</h2><p>단원마다 절별 핵심을 한 장으로 · 개념이나 가지를 누르면 그 문항의 정리(핵심 정리 · 외울 것 · 자주 틀리는 것)가 떠요. 밑줄 친 용어는 올리면(폰은 누르면) 뜻</p></div>
+<h3 class="mmh">Ch 21 진화</h3><div class="mm-wrap"><svg class="mm" data-mm="21" role="img" aria-label="Ch 21 마인드맵"></svg></div>
+<h3 class="mmh">Ch 22 계통발생</h3><div class="mm-wrap"><svg class="mm" data-mm="22" role="img" aria-label="Ch 22 마인드맵"></svg></div>
+<h3 class="mmh">Ch 23 개체군의 진화</h3><div class="mm-wrap"><svg class="mm" data-mm="23" role="img" aria-label="Ch 23 마인드맵"></svg></div>
+</section>
+
+<!-- ═══════════════ Ch 21 ═══════════════ -->
+<section class="ch" id="c21" hidden>
+<div class="chhead"><h2>Ch 21 진화는 어떻게 작용하는가?</h2><p>How evolution works — "생물은 왜 변하나?" · 답: 진화 = 변형을 통한 계승 (descent with modification)</p></div>
+
+<details class="sec" open><summary>21.0 생명에 대한 세 가지 핵심 관찰 <span class="en">three key observations</span></summary><div class="body">
+<div class="tw"><table class="t"><tr><th>관찰</th><th>뜻 · 예</th><th>진화로 설명하면</th></tr>
+<tr><td><b>적응</b> adaptation</td><td>환경에 정교하게 맞춰진 특징 (보호색, 나뭇잎 닮은 나방)</td><td>서로 다른 환경에 적응하며 차이가 축적</td></tr>
+<tr><td><b>통일성</b> unity</td><td>모든 생물이 DNA 를 유전물질로, 같은 유전암호 사용</td><td>공통 조상에게서 물려받음</td></tr>
+<tr><td><b>다양성</b> diversity</td><td>형태 · 생활 방식이 매우 다양</td><td>공통 조상에서 갈라져 각기 다른 환경에 적응</td></tr></table></div>
+<div class="key"><b class="h">예) 꿀단지 개미</b> <span class="en2">honeypot ant</span><dl class="st"><dt>적응</dt><dd>불어나는 배에 액체 음식 저장 (먹이 부족기 대비)</dd><dt>통일성</dt><dd>다른 개미와 같은 기본 몸 구조 (머리 · 가슴 · 배, 다리 6개)</dd><dt>다양성</dt><dd>배가 부푼 독특한 형태</dd></dl></div>
+</div></details>
+
+<details class="sec"><summary>21.1 다윈 혁명 — 전통적 견해에 대한 도전 <span class="en">The Darwinian Revolution</span></summary><div class="body">
+<ul><li><span class="star">★</span> <b>1859년</b> 다윈 『종의 기원』(On the Origin of Species) → 생물학의 새 시대</li>
+<li>진화란?<dl class="st"><dt>좁은 의미</dt><dd>세대를 거치며 <b>개체군 내 유전적 구성이 변하는 것</b></dd><dt>다윈의 표현</dt><dd><b>변형을 통한 계승</b> (= 변화를 수반한 계승)</dd><dt>변형</dt><dd>→ 자연선택</dd><dt>계승</dt><dd>→ 공통 조상</dd></dl></li>
+<li>진화는 <b>패턴</b>(자료로 관찰된 사실)이자 <b>과정</b>(그 패턴을 만든 메커니즘)</li></ul>
+<h4>인물과 주장 (짝짓기 단골)</h4>
+<div class="tw"><table class="t"><tr><th>인물</th><th>주장</th><th>진화와의 관계</th></tr>
+<tr><td>아리스토텔레스</td><td>종은 고정 → <b>자연의 척도</b>(scala naturae)</td><td>진화 X</td></tr>
+<tr><td>린네</td><td><b>분류학</b>(taxonomy) 창시 · <b>이명법</b> · 포괄적 계층 분류</td><td>적응 = 창조주의 설계로 봄</td></tr>
+<tr><td><span class="star">★</span> 퀴비에</td><td><b>고생물학</b> · <b>대격변설</b>(catastrophism): 지층 경계 = 격변 → 멸종 → 다른 지역 종이 이주</td><td><b>멸종 O, 진화 X</b></td></tr>
+<tr><td><span class="star">★</span> 허턴 · 라이엘</td><td><b>점진주의</b>(gradualism) · 라이엘: 그 작용이 오늘도 같은 속도(<b>동일과정설</b>)</td><td>지구는 매우 오래됨 → 다윈에게 큰 영향</td></tr>
+<tr><td><span class="star">★</span> 라마르크</td><td><b>용불용설</b> + <b>획득 형질의 유전</b></td><td>증거 없어 기각 (적응을 점진적 변화로 본 점은 의미)</td></tr>
+<tr><td><span class="star">★</span> 맬서스</td><td><b>인구론</b>: 인구는 기하급수, 식량은 산술급수 → 결핍 → 생존투쟁</td><td>다윈: 자손 과잉 생산은 모든 종의 특징</td></tr>
+<tr><td>월리스</td><td>1858년 비슷한 자연선택설 원고를 다윈에게 보냄</td><td>→ 공동 발표, 1859 『종의 기원』</td></tr></table></div>
+<div class="grid2">
+<div class="box"><h5>대격변설 (퀴비에)</h5><div class="flow"><span>지층 경계마다 갑작스런 격변</span><span>많은 종 멸종</span><span>다른 곳의 종이 이주해 옴</span></div><b>멸종은 인정, 진화는 반대.</b></div>
+<div class="box"><h5>점진주의 (허턴 · 라이엘)</h5><div class="flow"><span>아주 작은 변화</span><span>오랜 시간 쌓임</span><span>큰 변화</span></div>지구는 아주 오래됨 → 다윈: <b>작은 변이도 오래 쌓이면 큰 변화</b></div></div>
+<h4>연표</h4>
+<div class="tw"><table class="t"><tr><th>연도</th><th>사건</th></tr>
+<tr><td>1795</td><td>허턴 — 점진주의</td></tr><tr><td>1798</td><td><span class="star">★</span> 맬서스 『인구론』</td></tr><tr><td>1809</td><td>라마르크 진화 가설 / 다윈 출생</td></tr>
+<tr><td>1812</td><td>퀴비에 척추동물 화석 연구</td></tr><tr><td>1830</td><td><span class="star">★</span> 라이엘 『지질학 원리』</td></tr><tr><td>1831–1836</td><td>다윈 비글호 항해</td></tr>
+<tr><td>1844</td><td>다윈 '변형을 통한 계승' 에세이 (발표 X)</td></tr><tr><td>1858</td><td>월리스 원고 → 공동 발표</td></tr><tr><td>1859</td><td><span class="star">★</span> 『종의 기원』</td></tr></table></div>
+</div></details>
+
+<details class="sec"><summary>21.2 자연선택에 의한 변형된 혈통 <span class="en">descent with modification by natural selection</span></summary><div class="body">
+<ul><li>비글호 관찰: 화석은 같은 지역 현존종과 비슷 / 현존종은 인근 지역 다른 종과 비슷 → <b>갈라파고스 핀치</b><dl class="st"><dt>선인장땅핀치</dt><dd>부리 길고 뾰족 · 선인장</dd><dt>초록휘파람새핀치</dt><dd>부리 가늘고 뾰족 · 곤충</dd><dt>큰땅핀치</dt><dd>부리 크고 두꺼움 · 씨앗</dd></dl></li>
+<li><span class="star">★</span> <b>자연선택</b> = 유리한 유전적 특성을 가진 개체가 생존 · 번식할 가능성이 더 높은 경향</li>
+<li>『종의 기원』 초판에는 '진화'라는 단어가 없음</li>
+<li>생명의 역사 = 가지를 가진 나무 (분기 + 멸종)</li>
+<li><b>인위선택</b> — 야생 겨자에서 어느 부분을 골랐나<dl class="st"><dt>꼭대기눈</dt><dd>양배추</dd><dt>곁눈</dt><dd>방울양배추</dd><dt>꽃 · 줄기</dt><dd>브로콜리</dd><dt>줄기</dt><dd>콜라비</dd><dt>잎</dt><dd>케일</dd></dl></li></ul>
+<h4><span class="star">★</span> 두 관찰 → 두 추론 (서술형 단골)</h4>
+<div class="tw"><table class="t">
+<tr><th>관찰 1</th><td>집단 구성원은 유전된 형질에서 다양한 <b>변이</b>(variation)를 가짐</td></tr>
+<tr><th>관찰 2</th><td>모든 종은 환경이 부양할 수 있는 것보다 훨씬 많은 자손을 만듦 = <b>과잉 생산</b> → 많은 수가 살아남지 못함</td></tr>
+<tr><th>추론 1</th><td>그 환경에서 생존 · 번식에 유리한 유전 형질을 가진 개체 → 더 많은 자손</td></tr>
+<tr><th>추론 2</th><td>차별적 생존 · 번식이 여러 세대 반복 → 유리한 형질이 <b>축적</b></td></tr></table></div>
+
+<div class="key"><b class="h"><span class="star">★</span> 자연선택 3문장</b><ol class="nums"><li>새 형질을 <b>만드는</b> 것이 아니라 이미 있는 형질을 <b>편집</b> (창조 X, 편집 O)</li><li>세대가 짧은 종에서 빠르게 일어남</li><li>어떤 형질이 선택될지는 <b>현재의 지역 환경</b>이 결정</li></ol></div>
+<div class="trap"><b class="h">서술형 함정</b><dl class="st"><dt>✗ 라마르크식</dt><dd>"개체가 환경에 맞게 변한다"</dd><dt>✓ 이렇게 쓴다</dt><dd>"변이가 있는 개체군 중 ○○ 형질을 가진 개체가 더 많이 살아남아 자손을 남겨 그 형질의 <b>빈도가 증가</b>했다"</dd></dl>
+<b>예) 기린 목</b><dl class="st"><dt>라마르크 ✗</dt><dd><div class="flow"><span>높은 잎을 먹으려 목을 늘림</span><span>늘어난 목이 유전</span></div></dd><dt>다윈 ✓</dt><dd><div class="flow"><span>목 길이에 변이</span><span>목이 긴 개체가 먹이 경쟁에서 유리</span><span>더 많이 살아남아 자손</span><span>긴 목 빈도 ↑</span></div></dd></dl></div>
+<ul><li><b>개체가 아니라 개체군이 진화</b></li><li>자연선택은 <b>유전되는 변이</b>만 늘리거나 줄임</li><li>적응은 환경에 따라 달라짐</li></ul>
+</div></details>
+
+<details class="sec"><summary>21.3 진화의 증거 <span class="en">direct observation · homology · fossil · biogeography</span></summary><div class="body">
+<h4>① 직접 관찰</h4>
+<div class="grid2">
+<div class="box"><h5><span class="star">★</span> 무환자나무 벌레 <span class="en2">soapberry bug</span></h5><dl class="st"><dt>원리</dt><dd>부리 길이 ≈ 씨앗까지의 깊이일 때 가장 잘 먹음</dd><dt>남부 플로리다</dt><dd>토착 <b>풍선덩굴</b> (열매 큼, 씨앗 깊음) → <b>부리 김</b></dd><dt>중부 플로리다</dt><dd>도입된 <b>모감주나무</b> (열매 납작) → <b>부리 짧아짐</b></dd><dt>비교 기준</dt><dd>도입 전 <b>박물관 표본</b></dd><dt>핵심</dt><dd>먹이(환경)가 바뀌면 선택이 바뀜 → 수십 년 만에 진화</dd></dl></div>
+<div class="box"><h5>MRSA <span class="en2">메티실린 내성 황색포도상구균</span></h5><dl class="st"><dt>페니실린</dt><dd>사용 2년 후 내성균 등장</dd><dt>메티실린</dt><dd>세포벽 합성 효소 억제 → 사용 2년 후 내성균 등장</dd><dt>내성 원리</dt><dd>MRSA 는 <b>다른 효소로 세포벽</b>을 만듦</dd><dt>핵심</dt><dd><b>원래 있던</b> 내성균이 살아남아 늘어남 (세대가 짧아 빠름)</dd><dt>이후</dt><dd>2015 새 항생제 테익소박틴</dd></dl></div>
+<div class="box"><h5>구피의 몸 색 <span class="en2">guppy</span></h5><dl class="st"><dt>성선택</dt><dd>암컷은 화려한 수컷을 선호</dd><dt>자연선택</dt><dd>화려하면 포식자 눈에도 잘 띔</dd><dt>강한 포식자 하천</dt><dd>pike-cichlid (어른 구피를 먹음) → <b>수수한</b> 수컷 ↑</dd><dt>약한 포식자 하천</dt><dd>killifish (치어만 먹음) → 성선택 우세 → <b>화려한</b> 수컷 ↑</dd><dt>옮기기 실험</dt><dd>강한 포식자 하천 구피 → 약한 포식자 하천으로 → 여러 세대 뒤 반점 수 · 면적 ↑</dd><dt>핵심</dt><dd>환경(포식자)에 따라 어느 선택이 이기는지가 달라짐</dd></dl></div>
+<div class="box"><h5>DDT 내성 모기</h5><dl class="st"><dt>내성 비율</dt><dd>4% → 45% → 77% (0 · 8 · 12개월)</dd><dt>과정</dt><dd><div class="flow"><span>DDT 살포</span><span>감수성 모기 죽음</span><span><b>원래 있던</b> 소수 내성 모기만 생존</span><span>경쟁자가 적어 번식 유리 → 내성 빈도 급증</span></div></dd><dt>빠른 이유</dt><dd>세대가 약 1개월로 짧음</dd><dt>전 세계 확산</dt><dd>여러 나라 장기 살포 · 사람 · 화물 이동 · 교차 내성</dd></dl></div></div>
+<div class="key"><b class="h">네 사례의 공통점</b><div class="flow"><span>변이(내성 · 부리 길이 · 몸 색)는 원래 있었음</span><span>환경(선택압)이 바뀜</span><span>유리한 형질을 가진 개체가 더 많이 살아남아 번식</span><span>개체군에서 그 형질의 <b>빈도 ↑</b> (개체가 변한 것 X)</span></div></div>
+<h4>② 상동성 homology — 공통 조상에서 기인하는 유사성</h4>
+<ul><li><b>상동기관</b>: 사람 팔 · 고양이 앞다리 · 고래 가슴지느러미 · 박쥐 날개 (같은 뼈 배열, 기능은 다름)</li>
+<li><b>비교 발생학</b>: 모든 척추동물 배아에 항문 뒤 꼬리 + <b>인두궁</b>(사람: 귀 · 목 구조, 어류: 아가미)</li>
+<li><b>흔적기관</b>: 사람 꼬리뼈</li>
+<li><b>분자 상동성</b>: 같은 유전암호, 사람과 세균도 공유하는 유전자</li>
+<li>계통수적 사고: 상동성은 <b>중첩된 패턴</b>(nested pattern)<div class="flow"><span>손가락 있는 팔다리 (사지류)</span><span>양막 (양막류)</span><span>깃털 (조류)</span></div></li></ul>
+<figure class="viz"><svg class="viz" id="vHom" viewBox="0 0 600 258" style="max-width:640px" role="img" aria-label="상동기관: 기능은 달라도 같은 뼈가 같은 순서로 있다 → 공통 조상에게서 물려받음"></svg><div class="legend"><span><i style="background:var(--b1)"></i>위팔뼈</span><span><i style="background:var(--b2)"></i>아래팔뼈 (요골 · 척골)</span><span><i style="background:var(--b3)"></i>손목뼈</span><span><i style="background:var(--b4)"></i>손 · 손가락뼈</span></div><figcaption>상동기관: 기능은 달라도 <b>같은 뼈가 같은 순서</b>로 있다 → 공통 조상에게서 물려받음</figcaption></figure>
+<div class="key">Q. 포유류와 조류 중 양서류와 더 가까운 것은? → <b>둘 다 같다</b>. 둘 다 '손가락 있는 팔다리' 조상을 양서류와 같은 시점에 공유하고, 그 뒤 양막 조상을 서로 공유.</div>
+<div class="tw"><table class="t"><tr><th></th><th>상동성 homology</th><th>상사성 analogy</th></tr>
+<tr><th>원인</th><td>공통 조상</td><td><b>수렴 진화</b>: 멀리 떨어진 집단이 비슷한 환경에 독립 적응</td></tr>
+<tr><th>기능</th><td>다를 수 있음</td><td>비슷함</td></tr>
+<tr><th>예</th><td>사람 팔 – 박쥐 날개</td><td>슈가글라이더(유대류) – 날다람쥐(태반류)의 활강막</td></tr>
+<tr><th>계통수에</th><td>사용 O</td><td>사용하면 ✗</td></tr></table></div>
+<h4>③ 화석 기록</h4>
+<ul><li>아래 지층(오래됨) → 위로 갈수록 복잡도 ↑, 현생과 유사도 ↑</li>
+<li><b>발목뼈</b>: 파키세투스 · 돼지 · 사슴 모두 양쪽 끝에 두 개의 혹 → 고래류는 <b>우제류와 근연</b></li>
+<li>고래의 조상 화석<div class="flow"><span>파키세투스</span><span>로도세투스</span><span>도루돈</span></div>유선형 ↑ · 크기 ↑ · <b>뒷다리 축소</b></li></ul>
+<h4>④ 생물지리학</h4>
+<ul><li>대륙들은 <b>판게아</b>로 합쳐져 있다가 대륙 이동으로 분리</li>
+<li><b>고유종</b>(endemic species)은 섬에 많고, 가까운 본토 종과 밀접</li>
+<li>과학에서 <b>이론</b> = 수많은 관찰을 설명 · 통합하는 것</li></ul>
+</div></details>
+
+<details class="sec"><summary>Ch 21 자주 틀리는 것 O/X</summary><div class="body"><ul class="ox" data-ox="21"></ul></div></details>
+<details class="sec"><summary>Ch 21 영어 용어</summary><div class="body"><div class="terms" data-terms="21"></div></div></details>
+</section>
+
+<!-- ═══════════════ Ch 22 ═══════════════ -->
+<section class="ch" id="c22" hidden>
+<div class="chhead"><h2>Ch 22 계통발생의 재구성</h2><p>Phylogeny — "누가 누구와 가까운가?" · 계통발생 = 종(또는 종 그룹)의 진화 역사 · 계통분류학 systematics</p></div>
+
+<details class="sec" open><summary>22.1 계통발생은 진화적 관계를 나타낸다 <span class="en">classification · reading trees</span></summary><div class="body">
+<ul><li><b>이명법</b>: 학명 = <b>속명</b> + <b>종소명</b>, 속명 첫 글자 대문자 · 전체 이탤릭 (예: <i>Panthera pardus</i> 표범)</li>
+<li><b>역 → 계 → 문 → 강 → 목 → 과 → 속 → 종</b> (역계문강목과속종)</li>
+<li>각 단계의 단위 = <b>분류군</b>(taxon, 복수 taxa)</li>
+<li>다른 계통의 같은 단계(목, 과 …)는 비교할 수 없음 — 사람이 편의상 만든 기준</li>
+<li><span class="star">★</span> 계통분류학자는 <b>공통 조상과 그 모든 후손</b>을 포함하는 그룹만 인정하자고 제안</li></ul>
+<div class="tw"><table class="t"><tr><th>용어</th><th>뜻</th></tr>
+<tr><td>분기점 branch point</td><td>공통 조상에서 두 계통이 갈라진 지점</td></tr>
+<tr><td>자매 분류군 sister taxa</td><td>다른 어떤 분류군과도 공유하지 않는 <b>직계 공통 조상</b>을 공유 (침팬지–사람)</td></tr>
+<tr><td>뿌리 있는 계통수 rooted tree</td><td>모든 분류군의 가장 최근 공통 조상을 나타내는 가지 포함</td></tr>
+<tr><td>기저 분류군 basal taxon</td><td>집단 역사 초기에 갈라져 나온 가지</td></tr></table></div>
+<figure class="viz"><svg class="viz" id="vRead" viewBox="0 0 560 200" style="max-width:600px" role="img" aria-label="분기점을 돌려 가지 끝 순서가 바뀌어도 같은 계통수 — 가까운 정도는 순서가 아니라 공통 조상(분기점)으로 읽는다"></svg><div class="btns" style="justify-content:center"><button class="btn pri" id="vReadRot">분기점 돌리기 ↻</button></div><figcaption>분기점을 돌려 가지 끝 순서가 바뀌어도 <b>같은 계통수</b> — 가까운 정도는 순서가 아니라 <b>공통 조상(분기점)</b>으로 읽는다</figcaption></figure>
+<p>분기점을 중심으로 <b>회전</b>해도 같은 계통수 → 가지 끝 순서는 의미 없음.</p>
+<div class="key"><b class="h"><span class="star">★</span> 계통수 해석 3가지</b><ol class="nums"><li>표현형 유사성이 아닌 <b>혈통</b>의 패턴</li><li>언제 진화했는지 · 얼마나 변했는지는 <b>안 보여 줌</b> (가지 길이 비례 계통수 제외)</li><li><b>바로 옆 분류군에서 진화했다고 보면 안 됨</b></li></ol></div>
+<p><b>적용 — 고래 고기 판별 (mtDNA)</b></p><div class="flow"><span>일본 어시장 표본 13개</span><span>알려진 고래 종 서열과 비교</span><span>판매 가능한 남반구 밍크고래 외에 혹등고래 · 참고래 등 불법 종이 섞여 있음</span></div>
+</div></details>
+
+<details class="sec"><summary>22.2 형태 · 분자 자료로 추론 <span class="en">homology vs analogy · alignment</span></summary><div class="body">
+<ul><li>형태 · DNA 가 비슷할수록 가까울 가능성 ↑ — 단 <b>상동</b>(공통 조상)과 <b>상사</b>(수렴 진화)를 구분해야 함</li></ul>
+<div class="tw"><table class="t"><tr><th>구별 방법</th><th>내용</th></tr><tr><td>화석</td><td>조상의 형태를 직접 확인</td></tr><tr><td>복잡성</td><td>복잡한 구조에서 비슷한 요소가 많을수록 상동일 가능성 ↑</td></tr><tr><td>유전자 서열</td><td>서열을 많이 공유할수록 상동일 가능성 ↑</td></tr></table></div>
+<p>수렴 진화 예: 호주 유대류 "두더지" vs 아프리카 황금두더지 — 길쭉한 몸, 큰 앞발, 작은 눈이 <b>독립적으로</b> 진화 (유전자 차이가 많음 → 상동 X)</p>
+<p><b>분자 상동 평가</b></p><div class="flow"><span>두 서열을 <b>정렬</b>(alignment)</span><span>삽입 · 결실로 어긋나면 <b>틈(gap)</b>을 넣어 재정렬</span><span>수학적 도구로 우연한 유사성과 구분</span></div>
+<pre class="out" style="white-space:pre-wrap">결실   CCATCAGAGTCC → CCATCAAGTCC
+재정렬 CCATCAGAGTCC
+       CCAT---CA-AGTCC
+삽입   CCATCAGAGTCC → (GTA 삽입) CCATGTACAGAGTCC</pre>
+</div></details>
+
+<details class="sec"><summary>22.3 공유 형질로 계통수 만들기 <span class="en">cladistics · outgroup · parsimony</span></summary><div class="body">
+<div class="tw"><table class="t"><tr><th>종류</th><th>포함하는 것</th><th>분기군?</th></tr>
+<tr><td><b>단계통군</b> monophyletic</td><td>조상 종 + <b>모든</b> 후손</td><td>O (= clade)</td></tr>
+<tr><td><b>측계통군</b> paraphyletic</td><td>조상 종 + <b>일부</b> 후손</td><td>X</td></tr>
+<tr><td><b>다계통군</b> polyphyletic</td><td>가장 최근 공통 조상이 <b>포함 안 됨</b></td><td>X</td></tr></table></div>
+<div class="key"><b class="h">판별법</b><ol class="nums"><li>묶음의 가장 최근 공통 조상(분기점)을 찾는다</li><li>그 후손이 모두 있으면 → <b>단계통</b></li><li>조상은 있는데 후손 일부가 빠지면 → <b>측계통</b></li><li>그 공통 조상이 묶음에 없으면 → <b>다계통</b></li></ol><dl class="st"><dt>측계통 예</dt><dd>우제류에서 고래만 뺀 그룹</dd><dt>다계통 예</dt><dd>고래 + 물범</dd></dl></div>
+<div class="lab" id="lab-clade"><div class="lt">분기군 판별하기</div>
+<p class="hint">진하게 표시된 종만 묶었을 때 어떤 그룹인지 골라 보세요. 빨간 점 = 묶음의 가장 최근 공통 조상.</p>
+<svg class="fig" id="cladeSvg" viewBox="0 0 560 250"></svg>
+<div class="btns"><span id="cladeQ" style="font-weight:700"></span></div>
+<div class="pick" id="cladePick"><button data-k="mono">단계통군</button><button data-k="para">측계통군</button><button data-k="poly">다계통군</button><button class="btn" id="cladeNext" style="margin-left:auto">다음 문제 ▶</button></div>
+<div class="out" id="cladeOut">문제를 골라 보세요.</div></div>
+<h4>공유 조상 형질 vs 공유 파생 형질</h4>
+<div class="tw"><table class="t"><tr><th></th><th>공유 조상 형질 shared ancestral</th><th>공유 파생 형질 shared derived</th></tr>
+<tr><th>뜻</th><td>분류군의 조상에서 유래한 특징</td><td>특정 계통군에서 <b>새로 생긴</b> 특징</td></tr>
+<tr><th>쓰임</th><td>분기군 정의 못 함</td><td><b>분기군을 정의</b></td></tr>
+<tr><th>예 (척추)</th><td>포유류끼리 비교할 때</td><td>척추동물 vs 무척추동물 비교할 때</td></tr></table></div>
+<p>→ 같은 특징도 <b>비교 대상(맥락)</b>에 따라 조상 형질도, 파생 형질도 된다.</p>
+<ul><li><b>외군</b>(outgroup): 내군과 가깝지만 먼저 갈라진 집단<dl class="st"><dt>공유 조상 형질</dt><dd>내군 · 외군이 함께 가진 형질</dd><dt>공유 파생 형질</dt><dd>외군엔 없고 내군 일부만 가진 형질</dd></dl></li>
+<li>형질 표 예: 창고기(외군) · 칠성장어 · 배스 · 개구리 · 거북 · 표범 — 새로 생긴 형질 순서<div class="flow"><span>척추</span><span>경첩 턱</span><span>네 다리</span><span>양막</span><span>털</span></div>1 이 많을수록 나중에 갈라짐</li></ul>
+<div class="tw"><table class="t mat" style="max-width:560px;margin:6px auto"><tr><th></th><th>척추</th><th>경첩 턱</th><th>네 다리</th><th>양막</th><th>털</th></tr>
+<tr><td>창고기 <span class="en2">외군</span></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>칠성장어</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>배스</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><td>개구리</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><td>거북</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+<tr><td>표범</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr></table></div>
+<figure class="viz"><svg class="viz" id="vTrait" viewBox="0 0 520 260" style="max-width:560px" role="img" aria-label="형질 표(위) → 분기도: 빨간 표시 = 그 자리에서 새로 생긴 공유 파생 형질. 표시 위쪽의 모든 종이 그 형질을 가진다"></svg><figcaption>형질 표(위) → 분기도: 빨간 표시 = 그 자리에서 <b>새로 생긴 공유 파생 형질</b>. 표시 위쪽의 모든 종이 그 형질을 가진다</figcaption></figure>
+
+<div class="tw"><table class="t"><tr><th>계통수</th><th>가지 길이의 의미</th></tr><tr><td>분기도 cladogram</td><td>의미 없음 · 분기 순서만</td></tr><tr><td>계통도 phylogram</td><td>DNA 서열의 <b>유전적 변화량</b> (끝이 들쭉날쭉)</td></tr><tr><td>시간 계통도 chronogram</td><td><b>시간</b>에 비례 · 끝이 모두 현재에 맞춤</td></tr></table></div>
+<figure class="viz"><svg class="viz" id="vTypes" viewBox="0 0 600 195" style="max-width:640px" role="img" aria-label="같은 관계(A · B 가 가장 가깝고 D 가 가장 먼저 갈라짐)를 세 방식으로 — 가지 길이가 뜻하는 것만 다르다"></svg><figcaption>같은 관계(A · B 가 가장 가깝고 D 가 가장 먼저 갈라짐)를 세 방식으로 — 가지 <b>길이</b>가 뜻하는 것만 다르다</figcaption></figure>
+<h4>최대 단순성 · 최대 개연성</h4>
+<ul><li><b>최대 단순성</b>(maximum parsimony): 진화적 사건(염기 변화 · 파생 형질 출현)이 <b>가장 적게</b> 필요한 계통수</li>
+<li><b>최대 개연성</b>(maximum likelihood): DNA 변화의 확률 규칙에 따라 가장 가능성 높은 계통수</li></ul>
+<div class="lab" id="lab-pars"><div class="lt">최대 단순성 — 변화 수 세기</div>
+<p class="hint">세 종(Ⅰ · Ⅱ · Ⅲ)의 4개 자리와 조상 서열이에요. 가설을 골라 자리마다 필요한 최소 변화 수를 확인해 보세요.</p>
+<div class="tw"><table class="t" style="width:auto"><tr><th>자리</th><th>1</th><th>2</th><th>3</th><th>4</th></tr><tr><td>종 Ⅰ</td><td>C</td><td>T</td><td>A</td><td>T</td></tr><tr><td>종 Ⅱ</td><td>C</td><td>T</td><td>T</td><td>C</td></tr><tr><td>종 Ⅲ</td><td>A</td><td>G</td><td>A</td><td>C</td></tr><tr><td>조상</td><td>A</td><td>G</td><td>T</td><td>T</td></tr></table></div>
+<div class="btns" id="parsBtns"></div>
+<svg class="fig" id="parsSvg" viewBox="0 0 520 200" style="max-width:520px"></svg>
+<div class="out" id="parsOut"></div></div>
+<p><b>최대 개연성 예</b> — 서열 차이: 사람–버섯 30% · 사람–튤립 40% · 버섯–튤립 40%</p><dl class="st"><dt>변화 속도가 모든 생물에서 같다면</dt><dd>'튤립이 먼저 갈라짐'의 개연성이 높음</dd><dt>튤립 계통에서 더 빠르다면</dt><dd>다른 계통수가 더 그럴듯함</dd></dl>
+<p><b>계통학적 괄호묶기</b>(phylogenetic bracketing)</p><div class="flow"><span>새와 악어가 4심실 심장 · 둥지 짓기 · 알 품기를 공유</span><span>둘의 공통 조상 후손인 공룡도 공유했을 것</span><span>알 위에 앉은 <b>오비랍토르</b> 화석이 뒷받침</span></div>
+</div></details>
+
+<details class="sec"><summary>22.4 – 22.5 유전체와 분자시계 <span class="en">rRNA · mtDNA · ortholog · paralog · molecular clock</span></summary><div class="body">
+<div class="tw"><table class="t"><tr><th>DNA</th><th>변화 속도</th><th>쓰임</th></tr><tr><td>rRNA 를 코딩하는 DNA</td><td>느림</td><td>수억 년 전 분기 (먼 관계, 3역)</td></tr><tr><td>미토콘드리아 DNA (mtDNA)</td><td>빠름</td><td>최근 사건 (고래 고기 판별)</td></tr></table></div>
+<div class="tw"><table class="t"><tr><th></th><th>이종상동 orthologous</th><th>동종유사 paralogous</th></tr><tr><th>원인</th><td><b>종분화</b></td><td><b>유전자 중복</b></td></tr><tr><th>위치</th><td>서로 다른 종</td><td>한 종 안에 여러 개</td></tr><tr><th>특징</th><td>종 분화 후에만 분화</td><td>하나는 원래 기능, 다른 하나는 새 기능 가능</td></tr></table></div>
+<figure class="viz"><svg class="viz" id="vOrtho" viewBox="0 0 600 190" style="max-width:640px" role="img" aria-label="이종상동 = 종분화로 갈라진 같은 유전자 (다른 종) · 동종유사 = 유전자 중복으로 생긴 사본 (한 종 안)"></svg><figcaption>이종상동 = <b>종분화</b>로 갈라진 같은 유전자 (다른 종) · 동종유사 = <b>유전자 중복</b>으로 생긴 사본 (한 종 안)</figcaption></figure>
+<ul><li><b>분자시계</b>: 일부 유전자의 일정한 진화 속도로 분기 시간을 추정<dl class="st"><dt>이종상동</dt><dd>치환 수 ∝ 종이 갈라진 뒤 시간</dd><dt>동종유사</dt><dd>치환 수 ∝ 유전자가 복제된 뒤 시간</dd></dl></li>
+<li><b>보정</b>(calibration): 화석으로 연대가 알려진 분기점을 기준으로</li>
+<li>중립 가정 — 중요한 유전자일수록 느리게 변함</li>
+<li>한계<ol class="nums"><li>자연선택 때문에 불규칙</li><li>화석보다 오래된 분기는 불확실</li><li>유전자마다 속도가 다름</li></ol>→ 여러 유전자를 함께 쓰면 개선</li>
+<li><b>HIV</b>: 침팬지 등 영장류 바이러스에서 유래<div class="flow"><span>분자시계로 사람 전파 시점 추정: 1930년대</span><span>더 정교한 분석: <b>1910년경</b></span></div>(최적선을 과거로 연장해 변화량이 0 인 시점)</li></ul>
+</div></details>
+
+<details class="sec"><summary>22.6 생명의 계통수 수정 <span class="en">3 domains · HGT</span></summary><div class="body">
+<ul><li>분류 체계의 변화<div class="flow"><span>2계 (식물 · 동물)</span><span>5계 (모네라 · 원생생물 · 식물 · 균 · 동물)</span><span><b>3역</b> (세균 · 고세균 · 진핵생물)</span></div></li>
+<li>미토콘드리아 = 프로테오박테리아, 엽록체 = 남세균에서 유래</li>
+<li><span class="star">★</span> rRNA 기준: <b>진핵생물은 세균보다 고세균과 더 가깝다</b></li>
+<li><span class="star">★</span> <b>수평적 유전자 전달</b>(HGT): 부모 → 자손(수직)이 아니라 한 게놈에서 다른 게놈으로<dl class="st"><dt>경로</dt><dd>전이성 요소 · 플라스미드 교환 · 바이러스 감염 · 생물체 융합</dd><dt>결과</dt><dd>유전자마다 계통수가 달라짐 → 초기 생명은 '얽힌 네트워크'로 보자는 주장도 있음</dd><dt>예</dt><dd>홍조류 갈디에리아: 유전자 약 5% 를 세균 · 고세균에서 획득</dd></dl></li></ul>
+<figure class="viz"><svg class="viz" id="vDom" viewBox="0 0 560 240" style="max-width:600px" role="img" aria-label="★ 진핵생물은 고세균과 가장 최근 공통 조상을 공유 → 세균보다 고세균과 더 가깝다. 미토콘드리아 · 엽록체는 세균에서 들어옴(점선)"></svg><figcaption><span class="star">★</span> 진핵생물은 고세균과 가장 최근 공통 조상을 공유 → <b>세균보다 고세균과 더 가깝다</b>. 미토콘드리아 · 엽록체는 세균에서 들어옴(점선)</figcaption></figure>
+<div class="key"><b class="h">탐구: 진딧물의 카로티노이드 합성 유전자</b><div class="flow"><span>동물은 보통 카로티노이드를 못 만듦</span><span>그런데 진딧물 서열이 <b>균류</b>와 가장 비슷</span><span>균류에서 HGT 로 얻었다는 가설을 지지</span></div>세균 · 식물과도 비슷한 이유: 이 효소 유전자가 먼 공통 조상에서 유래한 상동 유전자라 보존된 부분이 있음</div>
+</div></details>
+
+<details class="sec"><summary>Ch 22 자주 틀리는 것 O/X</summary><div class="body"><ul class="ox" data-ox="22"></ul></div></details>
+<details class="sec"><summary>Ch 22 영어 용어</summary><div class="body"><div class="terms" data-terms="22"></div></div></details>
+</section>
+
+<!-- ═══════════════ Ch 23 ═══════════════ -->
+<section class="ch" id="c23" hidden>
+<div class="chhead"><h2>Ch 23 개체군의 진화</h2><p>The Evolution of Populations — "대립유전자 빈도가 어떻게 변하나?"</p></div>
+
+<details class="sec" open><summary>23.0 소진화 <span class="en">microevolution</span></summary><div class="body">
+<div class="trap"><b class="h">흔한 오해</b> "개체가 진화한다" ✗ → 자연선택은 개체에 작용하지만 <b>진화하는 것은 개체군</b>
+<b>예) 다프네 메이저 섬 중간땅핀치</b><div class="flow"><span>가뭄 → 작은 씨앗 부족</span><span>부리 큰 새가 큰 씨앗을 깨 먹고 살아남음</span><span>1978년 자손 세대의 평균 부리 깊이 ↑</span></div></div>
+<ul><li><b>소진화</b> = 여러 세대에 걸쳐 개체군의 <b>대립유전자 빈도</b>가 변하는 현상</li>
+<li>빈도를 바꾸는 3가지: <b>자연선택</b> · <b>유전적 부동</b> · <b>유전자 흐름</b></li>
+<li>그중 일관되게 <b>적응</b> 진화를 일으키는 것은 자연선택뿐</li></ul>
+</div></details>
+
+<details class="sec"><summary>23.1 유전적 변이 <span class="en">genetic variation</span></summary><div class="body">
+<ul><li>유전 형질의 변이 = 자연선택의 필수 조건</li><li>표현형 = 유전자형 + 환경 → 자연선택은 <b>유전되는 변이</b>에만 작용 (먹이에 따라 꽃 모양 · 가지 모양이 되는 애벌레 = 유전 X)</li>
+<li>단일 유전자좌 → 뚜렷이 구분(완두 꽃 색) / 여러 유전자 → 연속적인 스펙트럼</li></ul>
+<div class="tw"><table class="t"><tr><th>측정</th><th>방법</th><th>특징</th></tr><tr><td>유전자 변이성</td><td><b>이형접합성</b> = 이형접합인 유전자좌의 평균 비율</td><td>유전자 수준 (10개 중 3개 → 30%)</td></tr><tr><td>뉴클레오타이드 변이성</td><td>두 명 이상의 DNA 서열 비교</td><td>대부분 인트론(비코딩), 엑손 차이도 아미노산은 대개 그대로</td></tr></table></div>
+<h4>변이의 근원 4가지</h4>
+<div class="tw"><table class="t"><tr><th>근원</th><th>핵심</th></tr>
+<tr><td>① 새 대립유전자 (점 돌연변이)</td><td><ul><li>생식세포를 만드는 세포의 돌연변이만 자손에 전달</li><li>해로운 열성은 이형접합에 숨음</li><li>비코딩 부위 · 유전암호 <b>중복성</b> → 중립일 수 있음</li></ul></td></tr>
+<tr><td>② 유전자 수 · 위치 변경</td><td><ul><li>큰 염색체 돌연변이는 해로움</li><li>작은 조각 중복은 덜 해로움 (불균등 교차 · 복제 미끄러짐 · 전이인자)</li><li>중복된 유전자가 새 기능을 가질 수 있음</li></ul></td></tr>
+<tr><td>③ 빠른 번식</td><td><dl class="st"><dt>동식물</dt><dd>세대당 유전자 10만 개당 약 1개</dd><dt>원핵생물</dt><dd>세대가 짧아 빨리 축적</dd><dt>바이러스</dt><dd>높은 돌연변이율 + 짧은 세대</dd></dl></td></tr>
+<tr><td>④ 유성생식</td><td>대부분의 변이 = 기존 대립유전자의 <b>재조합</b> (교차 · 독립적 분리 · 수정)</td></tr></table></div>
+</div></details>
+
+<details class="sec"><summary>23.2 하디-바인베르크 평형 <span class="en">Hardy-Weinberg equilibrium</span></summary><div class="body">
+<ul><li><b>유전자 풀</b>(gene pool) = 한 개체군의 모든 대립유전자 (순록 두 무리 — 범위가 겹치는 곳에서 교배하면 대립유전자 이동)</li>
+<li>이배체에서 세기<dl class="st"><dt>대립유전자 총수</dt><dd>개체 수 × 2</dd><dt>우성 대립유전자 수</dt><dd>동형 우성 × 2 + 이형 × 1</dd></dl></li></ul>
+<div class="key"><b class="h"><span class="star">★</span> 하디-바인베르크 식</b><dl class="st"><dt>대립유전자</dt><dd><b>p + q = 1</b></dd><dt>유전자형</dt><dd><b>p² + 2pq + q² = 1</b></dd><dt>p², q²</dt><dd>동형접합 빈도</dd><dt>2pq</dt><dd><b>이형접합</b> 빈도</dd></dl></div>
+<div class="lab" id="lab-hw"><div class="lt">하디-바인베르크 계산기</div>
+<p class="hint">유전자형별 개체 수를 넣으면 p, q 와 평형일 때 기대되는 수를 계산해요. (처음 값 = 꽃 500개: 붉은 320 · 분홍 160 · 흰 20)</p>
+<div class="btns">AA <input type="number" id="hwAA" value="320" min="0"> Aa <input type="number" id="hwAa" value="160" min="0"> aa <input type="number" id="hwaa" value="20" min="0"></div>
+<div class="out" id="hwOut"></div>
+<svg class="viz" id="hwSq" viewBox="0 0 300 290" style="max-width:300px;margin:8px auto 0" role="img" aria-label="p 와 q 로 나눈 정사각형"></svg><p class="hint" style="text-align:center;margin:2px 0 0">정사각형 한 변 = 1 = p + q → 넓이 p² + 2pq + q² = 1</p>
+<h5 style="margin:12px 0 4px">열성 형질 빈도로 보인자 구하기 (PKU 등)</h5>
+<div class="btns">열성 동형접합 1 / <input type="number" id="hwInv" value="1000" min="2"> 명</div>
+<div class="out" id="hwOut2"></div></div>
+<h4>평형의 5가지 조건</h4>
+<div class="tw"><table class="t"><tr><th>조건</th><th>깨지면</th></tr>
+<tr><td>1. 돌연변이 없음</td><td>유전자 풀이 바뀜</td></tr><tr><td>2. 무작위 교배</td><td>근친 · 이웃끼리 교배하면 유전자형 빈도 변함</td></tr>
+<tr><td>3. 자연선택 없음</td><td>유전자형에 따라 생존 · 번식이 다르면 빈도 변함</td></tr><tr><td>4. 매우 큰 개체군</td><td>작으면 빈도가 우연히 요동 (= 유전적 부동)</td></tr>
+<tr><td>5. 유전자 흐름 없음</td><td>대립유전자가 드나들면 빈도 변함</td></tr></table></div>
+<p>자연 개체군은 어떤 유전자좌에서는 진화하고, 다른 유전자좌에서는 평형일 수 있다.</p>
+<p><b>PKU 유전자좌를 평형으로 볼 수 있는 이유</b></p><dl class="st"><dt>돌연변이</dt><dd>돌연변이율이 낮음</dd><dt>교배</dt><dd>짝짓기는 보인자인지와 무관</dd><dt>선택</dt><dd>드문 동형접합에만 작용</dd><dt>크기</dt><dd>개체군이 큼</dd><dt>흐름</dt><dd>다른 개체군과 빈도가 비슷해 이주 영향 없음</dd></dl>
+</div></details>
+
+<details class="sec"><summary>23.3 대립유전자 빈도를 바꾸는 힘 <span class="en">selection · drift · gene flow</span></summary><div class="body">
+<ul><li><b>유전적 부동</b><div class="flow"><span>표본(개체군)이 작을수록 예측에서 무작위로 벗어남</span><span>빈도가 세대마다 예측할 수 없이 변동</span><span>대립유전자가 우연히 사라지기도 함</span></div></li>
+<li><b>창시자 효과</b><div class="flow"><span>소수가 큰 집단에서 떨어져 나와 고립</span><span>새 집단의 빈도가 모집단과 다름</span></div></li>
+<li><b>병목 현상</b><div class="flow"><span>환경 급변으로 개체군이 급감</span><span>남은 유전자 풀이 원래 집단을 반영하지 못함</span></div></li>
+<li>부동의 효과<ol class="nums"><li>작은 집단에서 중요</li><li>빈도가 무작위로 변함</li><li>유전적 다양성 손실</li><li><b>해로운 대립유전자도 고정</b>될 수 있음</li></ol></li>
+<li><b>유전자 흐름</b><div class="flow"><span>개체 · 배우자(꽃가루) 이동</span><span>개체군 간 차이를 <b>줄임</b></span><span>지역 적응에 영향</span></div></li></ul>
+<figure class="viz"><svg class="viz" id="vNeck" viewBox="0 0 600 262" style="max-width:640px" role="img" aria-label="둘 다 우연히 남은 소수가 다음 세대를 만들어 대립유전자 빈도가 원래 개체군과 달라진다 (어떤 색이 남을지는 적응과 무관)"></svg><figcaption>둘 다 <b>우연히</b> 남은 소수가 다음 세대를 만들어 대립유전자 빈도가 원래 개체군과 달라진다 (어떤 색이 남을지는 적응과 무관)</figcaption></figure>
+<div class="lab" id="lab-drift"><div class="lt">유전적 부동 — 개체군 크기에 따라</div>
+<p class="hint">대립유전자 A 의 빈도가 0.5 인 개체군 6개를 50세대 동안 무작위로만 번식시켜요(선택 없음). 개체 수를 바꿔 다시 돌려 보세요.</p>
+<div class="btns">개체 수 <button class="btn" data-n="10">10</button><button class="btn on" data-n="50">50</button><button class="btn" data-n="500">500</button><button class="btn pri" id="driftRun">다시 돌리기 ▶</button></div>
+<svg class="fig" id="driftSvg" viewBox="0 0 560 230"></svg>
+<div class="out" id="driftOut"></div></div>
+</div></details>
+
+<details class="sec"><summary>23.4 자연선택만이 일관되게 적응을 일으킨다 <span class="en">modes of selection · sexual · balancing</span></summary><div class="body">
+<ul><li>새 변이는 <b>우연히</b> 생기고, 유익한 것을 자연선택이 <b>가려냄</b></li>
+<li>오직 자연선택만 번식에 유리한 대립유전자 빈도를 지속적으로 높임</li>
+<li><b>상대적 적합도</b>(relative fitness) = 다음 세대 유전자 풀에 기여하는 정도를 다른 개체에 대한 비율로</li>
+<li>"적자생존"은 직접 싸움을 떠올리게 해 오해 소지</li></ul>
+<div class="lab" id="lab-sel"><div class="lt">선택의 세 가지 양식</div>
+<p class="hint">회색 = 원래 분포, 색 = 선택 뒤 분포 (가로축: 표현형, 예: 몸 색 밝기)</p>
+<div class="btns"><button class="btn on" data-m="dir">방향성 선택</button><button class="btn" data-m="dis">분기성 선택</button><button class="btn" data-m="sta">안정화 선택</button></div>
+<svg class="fig" id="selSvg" viewBox="0 0 560 220"></svg>
+<div class="out" id="selOut"></div></div>
+<h4>성선택 sexual selection</h4>
+<ul><li>특정 형질을 가진 개체가 같은 성의 다른 개체보다 짝을 얻기 쉬움 → <b>성적 이형성</b>(이차 성징 차이)</li>
+<li>성선택의 두 종류<dl class="st"><dt>동성 선택<br><span class="en2">intrasexual</span></dt><dd>같은 성(대개 수컷)끼리 직접 경쟁</dd><dt>이성 선택<br><span class="en2">intersexual</span></dt><dd>= 짝 선택: 대개 암컷이 고름 → 화려함은 짝 얻을 확률 ↑, 생존 확률 ↓ 일 수도</dd></dl></li>
+<li>"good genes" 가설: 형질이 유전적 자질과 관련 있으면 수컷 형질과 암컷 선호가 함께 빈도 ↑</li></ul>
+<h4>균형선택 balancing selection</h4>
+<ul><li>두 개 이상의 표현형 빈도를 안정적으로 유지</li>
+<li>이배체는 이형접합 안에 열성 대립유전자를 숨겨 변이를 유지</li>
+<li>① <b>빈도 의존적 선택</b>: 드문 표현형이 유리 → 비늘 먹는 물고기 '오른쪽 입' 비율이 0.5 근처에서 진동</li>
+<li>② <b>이형접합체 우위</b>: Aa 의 적합도 &gt; AA, aa → 두 대립유전자 유지</li></ul>
+<div class="key"><b class="h">자연선택이 완벽한 생물을 못 만드는 이유 4가지</b><ol class="nums"><li>이미 있는 변이에만 작용</li><li>역사적 제약</li><li>적응은 종종 타협</li><li>우연 · 자연선택 · 환경의 상호작용</li></ol></div>
+</div></details>
+
+<details class="sec"><summary>Ch 23 자주 틀리는 것 O/X</summary><div class="body"><ul class="ox" data-ox="23"></ul></div></details>
+<details class="sec"><summary>Ch 23 영어 용어</summary><div class="body"><div class="terms" data-terms="23"></div></div></details>
+</section>
+</div>
+
+<script>
+'use strict';
+const $ = (s, el = document) => el.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const rnd = (() => { let x = 20261217; return () => ((x = (x * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff); })();
+
+// ───────── 단원 고르기 (이 기기에 bio2-ch 로 기억) ─────────
+{
+  let at = '21';
+  try { const v = localStorage.getItem('bio2-ch'); if (['21', '22', '23', 'mm'].includes(v)) at = v; } catch (e) {}
+  const open = (k) => {
+    at = k;
+    document.querySelectorAll('.chs [data-ch]').forEach((b) => { b.classList.toggle('on', b.dataset.ch === k); b.setAttribute('aria-pressed', b.dataset.ch === k); });
+    document.querySelectorAll('section.ch').forEach((s) => (s.hidden = s.id !== 'c' + k));
+    document.documentElement.dataset.ch = 'ch' + k;   // 공부 페이지 사용 기록의 안쪽 화면
+    try { localStorage.setItem('bio2-ch', k); } catch (e) {}
+  };
+  document.querySelectorAll('.chs [data-ch]').forEach((b) => (b.onclick = () => { open(b.dataset.ch); if (window.BIO_EMBED) try { window.frameElement.scrollIntoView({ block: 'start' }); } catch (x) {} else scrollTo({ top: 0 }); }));
+  window.bio2Open = open;
+  open(at);
+}
+
+// ───────── O/X (자주 틀리는 것) ─────────
+const OX = {
+  21: [
+    ['라마르크가 멸종 · 고생물학을 연구했다.', 0, '퀴비에. 라마르크는 용불용설 · 획득 형질의 유전.'],
+    ['개체가 환경에 적응해 진화한다.', 0, '개체군이 진화한다. 자연선택은 개체에 작용하지만 진화하는 것은 개체군.'],
+    ['항생제 · DDT 가 내성을 만들어 낸다.', 0, '원래 있던 내성 개체가 선택되어 늘어난 것.'],
+    ['상동기관은 기능이 같다.', 0, '기본 구조가 같고, 기능은 다를 수 있다 (사람 팔 · 박쥐 날개).'],
+    ['자연선택은 이미 개체군에 있는 형질을 편집하는 과정이다.', 1, '새 형질을 창조하지 않는다 (창조 X, 편집 O).'],
+    ['퀴비에는 멸종은 인정했지만 진화는 반대했다.', 1, '대격변설: 격변으로 멸종 → 다른 지역 종이 이주.'],
+  ],
+  22: [
+    ['계통수에서 가지 끝이 바로 옆에 있으면 자매 분류군이다.', 0, '직계 공통 조상을 공유해야 한다. 분기점을 돌리면 순서는 바뀐다.'],
+    ['계통수는 종이 언제 진화했는지 보여 준다.', 0, '시간 계통도(chronogram)가 아니면 알 수 없다.'],
+    ['측계통군은 공통 조상을 포함하지 않는다.', 0, '측계통군은 조상은 포함하고 후손 일부가 빠진 것. 조상이 빠진 것은 다계통군.'],
+    ['mtDNA 는 수억 년 전 관계를 조사하는 데 알맞다.', 0, 'mtDNA 는 빠르게 변해 최근 사건용. 먼 관계는 rRNA DNA.'],
+    ['분자시계는 모든 유전자에서 같은 속도로 간다.', 0, '유전자마다 속도가 다르다 (중요한 유전자일수록 느림).'],
+    ['rRNA 계통수에서 진핵생물은 세균과 가장 가깝다.', 0, '고세균과 더 가깝다.'],
+    ['같은 형질도 비교 대상에 따라 조상 형질도, 파생 형질도 될 수 있다.', 1, '예) 척추: 포유류끼리는 조상 형질, 척추동물 vs 무척추동물에서는 파생 형질.'],
+  ],
+  23: [
+    ['가뭄 때 핀치 개체가 부리를 키웠다.', 0, '부리 큰 개체가 살아남아 개체군의 평균이 변한 것.'],
+    ['유전적 다양성이 있으면 반드시 진화한다.', 0, '진화를 일으키는 요인(선택 · 부동 · 흐름 등)이 작용해야 한다.'],
+    ['2pq 는 우성 동형접합 빈도다.', 0, '2pq = 이형접합 빈도. 우성 동형접합 = p².'],
+    ['유전적 부동은 적응을 일으킨다.', 0, '부동은 무작위라 해로운 대립유전자도 고정될 수 있다. 적응 진화는 자연선택뿐.'],
+    ['유전자 흐름은 개체군 간 차이를 키운다.', 0, '차이를 줄인다.'],
+    ['분기성 선택은 중간 표현형을 선호한다.', 0, '양쪽 극단을 선호한다. 중간 선호 = 안정화 선택.'],
+    ['작은 개체군일수록 유전적 부동의 영향이 크다.', 1, '표본이 작을수록 무작위로 벗어나기 쉽다.'],
+  ],
+};
+document.querySelectorAll('[data-ox]').forEach((ul) => {
+  ul.innerHTML = OX[ul.dataset.ox].map(([q, a, why], i) => `<li data-a="${a}"><div class="q"><span>${q}</span><button data-v="1">O</button><button data-v="0">X</button></div><div class="a"><b>${a ? 'O' : 'X'}</b> — ${why}</div></li>`).join('');
+  ul.onclick = (e) => {
+    const b = e.target.closest('button[data-v]'); if (!b) return;
+    const li = b.closest('li'); const ok = b.dataset.v === li.dataset.a;
+    li.classList.add('done'); li.classList.toggle('right', ok); li.classList.toggle('wrong', !ok);
+  };
+});
+
+// ───────── 영어 용어 ─────────
+const TERMS = {
+  21: [['적응', 'adaptation'], ['통일성', 'unity'], ['다양성', 'diversity'], ['변형을 통한 계승', 'descent with modification'], ['자연선택', 'natural selection'], ['인위선택', 'artificial selection'], ['변이', 'variation'], ['과잉 생산', 'overproduction'], ['대격변설', 'catastrophism'], ['점진주의', 'gradualism'], ['용불용설', 'use and disuse'], ['획득 형질의 유전', 'inheritance of acquired characteristics'], ['상동성', 'homology'], ['상동기관', 'homologous structure'], ['흔적기관', 'vestigial structure'], ['상사성', 'analogy'], ['수렴 진화', 'convergent evolution'], ['생물지리학', 'biogeography'], ['고유종', 'endemic species'], ['화석 기록', 'fossil record']],
+  22: [['계통발생', 'phylogeny'], ['계통분류학', 'systematics'], ['분류학', 'taxonomy'], ['이명법', 'binomial'], ['분류군', 'taxon / taxa'], ['분기점', 'branch point'], ['자매 분류군', 'sister taxa'], ['기저 분류군', 'basal taxon'], ['분기학', 'cladistics'], ['분기군', 'clade'], ['단계통군', 'monophyletic'], ['측계통군', 'paraphyletic'], ['다계통군', 'polyphyletic'], ['공유 조상 형질', 'shared ancestral character'], ['공유 파생 형질', 'shared derived character'], ['외군 / 내군', 'outgroup / ingroup'], ['최대 단순성', 'maximum parsimony'], ['최대 개연성', 'maximum likelihood'], ['계통학적 괄호묶기', 'phylogenetic bracketing'], ['분자시계', 'molecular clock'], ['이종상동 유전자', 'orthologous genes'], ['동종유사 유전자', 'paralogous genes'], ['유전자 중복', 'gene duplication'], ['수평적 유전자 전달', 'horizontal gene transfer (HGT)']],
+  23: [['소진화', 'microevolution'], ['유전적 부동', 'genetic drift'], ['유전자 흐름', 'gene flow'], ['유전자 풀', 'gene pool'], ['유전적 변이', 'genetic variation'], ['이형접합성', 'heterozygosity'], ['점 돌연변이', 'point mutation'], ['중복성', 'redundancy'], ['하디-바인베르크 평형', 'Hardy-Weinberg equilibrium'], ['창시자 효과', 'founder effect'], ['병목 현상', 'bottleneck effect'], ['상대적 적합도', 'relative fitness'], ['방향성 / 분기성 / 안정화 선택', 'directional / disruptive / stabilizing'], ['성선택', 'sexual selection (intra / inter)'], ['균형선택', 'balancing selection'], ['빈도 의존적 선택', 'frequency-dependent selection'], ['이형접합체 우위', 'heterozygote advantage']],
+};
+document.querySelectorAll('[data-terms]').forEach((el) => { el.innerHTML = TERMS[el.dataset.terms].map(([k, e]) => `<div>${k}<i>${e}</i></div>`).join(''); });
+
+// ───────── 🧪 분기군 판별 ─────────
+{
+  // 계통수: (((A,B),(C,(D,E))),(F,G)) — 잎 x 좌표 · 안쪽 마디
+  const L = { A: 60, B: 130, C: 220, D: 290, E: 360, F: 450, G: 520 }, YL = 220;
+  const N = { ab: [95, 175, ['A', 'B']], de: [325, 175, ['D', 'E']], cde: [272, 135, ['C', 'D', 'E']], abcde: [184, 85, ['A', 'B', 'C', 'D', 'E']], fg: [485, 165, ['F', 'G']], root: [334, 40, ['A', 'B', 'C', 'D', 'E', 'F', 'G']] };
+  const EDGES = [['ab', 'A'], ['ab', 'B'], ['de', 'D'], ['de', 'E'], ['cde', 'C'], ['cde', 'de'], ['abcde', 'ab'], ['abcde', 'cde'], ['fg', 'F'], ['fg', 'G'], ['root', 'abcde'], ['root', 'fg']];
+  const pos = (k) => (N[k] ? [N[k][0], N[k][1]] : [L[k], YL]);
+  const Q = [
+    { set: ['D', 'E'], k: 'mono', why: '가장 최근 공통 조상의 후손(D, E)이 모두 들어 있어요.' },
+    { set: ['A', 'B', 'C'], k: 'para', why: '가장 최근 공통 조상(빨간 점)은 들어 있지만 그 후손 D, E 가 빠졌어요.' },
+    { set: ['B', 'E', 'G'], k: 'poly', why: '서로 멀리 떨어진 종들이라 가장 최근 공통 조상(뿌리)이 묶음에 들어 있지 않아요 — 수렴 진화로 비슷한 형질끼리 묶은 경우.' },
+    { set: ['C', 'D', 'E'], k: 'mono', why: '공통 조상과 그 모든 후손(C, D, E)이 들어 있어요.' },
+    { set: ['A', 'B', 'C', 'D'], k: 'para', why: '공통 조상은 들어 있지만 후손 E 가 빠졌어요.' },
+    { set: ['A', 'F'], k: 'poly', why: 'A 와 F 의 가장 최근 공통 조상은 뿌리인데 묶음에 없어요.' },
+  ];
+  const mrca = (set) => Object.keys(N).filter((k) => set.every((x) => N[k][2].includes(x))).sort((a, b) => N[a][2].length - N[b][2].length)[0];
+  let qi = 0, done = false;
+  const draw = () => {
+    const q = Q[qi], m = mrca(q.set);
+    let h = '';
+    for (const [a, b] of EDGES) { const [x1, y1] = pos(a), [x2, y2] = pos(b); h += `<path d="M${x1},${y1} L${x2},${y1} L${x2},${y2}" fill="none" stroke="${css('--sub')}" stroke-width="2.5"/>`; }
+    const [mx, my] = pos(m); h += `<circle cx="${mx}" cy="${my}" r="7" fill="#e5383b"/>`;
+    for (const k in L) { const on = q.set.includes(k); h += `<circle cx="${L[k]}" cy="${YL}" r="15" fill="${on ? css('--c22') : css('--card')}" stroke="${css('--c22')}" stroke-width="2.5"/><text x="${L[k]}" y="${YL + 5}" text-anchor="middle" font-size="14" font-weight="800" style="fill:${on ? '#fff' : css('--ink')}">${k}</text>`; }
+    $('#cladeSvg').innerHTML = h;
+    $('#cladeQ').textContent = `문제 ${qi + 1} / ${Q.length}: { ${q.set.join(', ')} } 는?`;
+    document.querySelectorAll('#cladePick [data-k]').forEach((b) => (b.className = ''));
+    $('#cladeOut').textContent = '분기군인지 골라 보세요.'; done = false;
+  };
+  $('#cladePick').onclick = (e) => {
+    const b = e.target.closest('[data-k]'); if (!b || done) return;
+    const q = Q[qi]; done = true;
+    document.querySelectorAll('#cladePick [data-k]').forEach((x) => { if (x.dataset.k === q.k) x.className = 'right'; else if (x === b) x.className = 'wrong'; });
+    $('#cladeOut').innerHTML = `${b.dataset.k === q.k ? '⭕ 맞아요!' : '❌ 아쉬워요.'} 정답: <b>${{ mono: '단계통군', para: '측계통군', poly: '다계통군' }[q.k]}</b> — ${q.why}`;
+  };
+  $('#cladeNext').onclick = () => { qi = (qi + 1) % Q.length; draw(); };
+  draw();
+}
+
+// ───────── 🧪 최대 단순성 ─────────
+{
+  const SEQ = { 'Ⅰ': 'CTAT', 'Ⅱ': 'CTTC', 'Ⅲ': 'AGAC' }, ANC = 'AGTT';
+  const TREES = [['Ⅰ', 'Ⅱ', 'Ⅲ'], ['Ⅰ', 'Ⅲ', 'Ⅱ'], ['Ⅱ', 'Ⅲ', 'Ⅰ']];   // ((a,b),c)
+  // 자리마다 최소 변화 수 (Fitch, 뿌리 = 조상 서열)
+  const fitch = (t, i) => {
+    const [a, b, c] = t.map((k) => SEQ[k][i]);
+    let n = 0; let ab = a === b ? new Set([a]) : (n++, new Set([a, b]));
+    let top = ab.has(c) ? new Set([c]) : (n++, new Set([...ab, c]));
+    if (!top.has(ANC[i])) n++;
+    return n;
+  };
+  const sum = (t) => [0, 1, 2, 3].reduce((s, i) => s + fitch(t, i), 0);
+  const totals = TREES.map(sum), best = Math.min(...totals);
+  let cur = 0;
+  const draw = () => {
+    const t = TREES[cur];
+    let h = `<path d="M260,30 L260,55 M110,55 L410,55 M110,55 L110,110 M410,55 L410,170 M60,110 L160,110 M60,110 L60,170 M160,110 L160,170" fill="none" stroke="${css('--sub')}" stroke-width="3"/>`;
+    h += `<text x="260" y="22" text-anchor="middle" font-size="13" font-weight="700">조상 ${ANC}</text>`;
+    [[60, t[0]], [160, t[1]], [410, t[2]]].forEach(([x, k]) => (h += `<text x="${x}" y="192" text-anchor="middle" font-size="15" font-weight="800">종 ${k} ${SEQ[k]}</text>`));
+    $('#parsSvg').innerHTML = h;
+    const per = [0, 1, 2, 3].map((i) => fitch(t, i));
+    $('#parsOut').innerHTML = `가설 <b>(${t[0]}, ${t[1]}), ${t[2]}</b> — 자리별 최소 변화 ${per.join(' + ')} = <b>${totals[cur]}번</b>${totals[cur] === best ? ' ✔ 가장 적음 → 최대 단순성으로 이 계통수를 고른다' : ` (가장 적은 것은 ${best}번)`}`;
+    $('#parsBtns').innerHTML = TREES.map((tr, k) => `<button class="btn${k === cur ? ' on' : ''}" data-t="${k}">(${tr[0]}, ${tr[1]}), ${tr[2]} — ${totals[k]}번</button>`).join('');
+  };
+  $('#parsBtns').onclick = (e) => { const b = e.target.closest('[data-t]'); if (b) { cur = +b.dataset.t; draw(); } };
+  draw();
+}
+
+// ───────── 🧪 하디-바인베르크 ─────────
+{
+  const f = (x, d = 3) => (Math.round(x * 10 ** d) / 10 ** d).toString();
+  const calc = () => {
+    const AA = Math.max(0, +$('#hwAA').value || 0), Aa = Math.max(0, +$('#hwAa').value || 0), aa = Math.max(0, +$('#hwaa').value || 0), n = AA + Aa + aa;
+    if (!n) { $('#hwOut').textContent = '개체 수를 넣어 주세요.'; return; }
+    const A = 2 * AA + Aa, a = 2 * aa + Aa, p = A / (2 * n), q = a / (2 * n);
+    const e = [p * p * n, 2 * p * q * n, q * q * n];
+    { const S = 240, o = 40, pw = p * S, f2 = (x) => (Math.round(x * 1000) / 1000).toString();
+      const cell = (x, y, w, h, c, t, v) => '<rect x="' + x + '" y="' + y + '" width="' + Math.max(0, w) + '" height="' + Math.max(0, h) + '" fill="' + c + '" stroke="var(--card)" stroke-width="2"/>' + (w > 46 && h > 30 ? '<text x="' + (x + w / 2) + '" y="' + (y + h / 2 - 2) + '" text-anchor="middle" font-weight="800" style="fill:#fff">' + t + '</text><text x="' + (x + w / 2) + '" y="' + (y + h / 2 + 14) + '" text-anchor="middle" font-size="11.5" style="fill:#fff">' + v + '</text>' : '');
+      $('#hwSq').innerHTML = cell(o, o, pw, pw, 'var(--b1)', 'AA', 'p² = ' + f2(p * p)) + cell(o + pw, o, S - pw, pw, 'var(--b3)', 'Aa', 'pq') + cell(o, o + pw, pw, S - pw, 'var(--b3)', 'Aa', 'pq') + cell(o + pw, o + pw, S - pw, S - pw, 'var(--b2)', 'aa', 'q² = ' + f2(q * q)) +
+        '<text x="' + (o + pw / 2) + '" y="' + (o - 10) + '" text-anchor="middle" font-size="12" font-weight="700">A (p = ' + f2(p) + ')</text><text x="' + (o + pw + (S - pw) / 2) + '" y="' + (o - 10) + '" text-anchor="middle" font-size="12" font-weight="700">a (q)</text>' +
+        '<text x="' + (o - 8) + '" y="' + (o + pw / 2 + 4) + '" text-anchor="end" font-size="12" font-weight="700">A</text><text x="' + (o - 8) + '" y="' + (o + pw + (S - pw) / 2 + 4) + '" text-anchor="end" font-size="12" font-weight="700">a</text>'; }
+    const dev = Math.abs(AA - e[0]) + Math.abs(Aa - e[1]) + Math.abs(aa - e[2]);
+    $('#hwOut').innerHTML = `대립유전자 총수 = ${n} × 2 = <b>${2 * n}</b> · A = ${AA}×2 + ${Aa} = ${A} · a = ${aa}×2 + ${Aa} = ${a}<br>
+      <b>p = ${A}/${2 * n} = ${f(p)}</b> · <b>q = 1 − p = ${f(q)}</b><br>
+      평형일 때 기대: AA = p²·N = ${f(e[0], 1)} · Aa = 2pq·N = ${f(e[1], 1)} · aa = q²·N = ${f(e[2], 1)}<br>
+      ${dev <= Math.max(1, n * 0.02) ? '✔ 관찰값이 기대값과 거의 같아요 → 이 유전자좌는 평형으로 볼 수 있어요.' : '⚠ 관찰값이 기대값과 달라요 → 평형 조건 중 하나 이상이 깨져 <b>진화하고 있을 가능성</b>이 있어요.'}`;
+  };
+  const calc2 = () => {
+    const inv = Math.max(2, +$('#hwInv').value || 1000), q2 = 1 / inv, q = Math.sqrt(q2), p = 1 - q;
+    $('#hwOut2').innerHTML = `q² = 1/${inv} = ${f(q2, 5)} → <b>q = √q² ≈ ${f(q)}</b> → p = 1 − q ≈ ${f(p)}<br>보인자(이형접합) <b>2pq ≈ ${f(2 * p * q, 4)}</b> (약 ${f(200 * p * q, 1)}%) — 열성 대립유전자는 대부분 보인자 안에 숨어 있어요.`;
+  };
+  ['#hwAA', '#hwAa', '#hwaa'].forEach((s) => ($(s).oninput = calc));
+  $('#hwInv').oninput = calc2;
+  calc(); calc2();
+}
+
+// ───────── 🧪 유전적 부동 ─────────
+{
+  let N = 50;
+  const run = () => {
+    const G = 50, lines = [];
+    let fixed = 0, lost = 0;
+    for (let r = 0; r < 6; r++) {
+      let p = 0.5; const pts = [p];
+      for (let g = 0; g < G; g++) { let k = 0; for (let i = 0; i < 2 * N; i++) if (Math.random() < p) k++; p = k / (2 * N); pts.push(p); }
+      if (p === 1) fixed++; if (p === 0) lost++;
+      lines.push(pts);
+    }
+    const X = (g) => 40 + g * (500 / G), Y = (p) => 200 - p * 170;
+    const cols = ['#e76f51', '#2a9d8f', '#e9c46a', '#8e6cbf', '#4ea3c9', '#d1495b'];
+    let h = `<line x1="40" y1="200" x2="540" y2="200" stroke="${css('--sub')}"/><line x1="40" y1="30" x2="40" y2="200" stroke="${css('--sub')}"/>
+      <text x="6" y="34" font-size="11">1.0</text><text x="6" y="119" font-size="11">0.5</text><text x="12" y="204" font-size="11">0</text><text x="290" y="222" font-size="11" text-anchor="middle">세대 (0 → 50)</text>
+      <line x1="40" y1="115" x2="540" y2="115" stroke="${css('--line')}" stroke-dasharray="4 4"/>`;
+    lines.forEach((pts, r) => (h += `<polyline points="${pts.map((p, g) => `${X(g).toFixed(1)},${Y(p).toFixed(1)}`).join(' ')}" fill="none" stroke="${cols[r]}" stroke-width="2.2"/>`));
+    $('#driftSvg').innerHTML = h;
+    $('#driftOut').innerHTML = `개체 수 <b>${N}</b> · 50세대 뒤 A 가 <b>고정(1.0)</b> ${fixed}개 · <b>사라짐(0)</b> ${lost}개 / 6개 — ${N <= 10 ? '작은 개체군은 빈도가 크게 요동치고 금방 고정 · 소실돼요 (유전적 다양성 손실).' : N >= 500 ? '큰 개체군은 빈도가 0.5 근처에서 거의 그대로예요 → 하디-바인베르크 조건 4.' : '선택이 없어도 우연만으로 빈도가 바뀌어요.'}`;
+  };
+  document.querySelectorAll('#lab-drift [data-n]').forEach((b) => (b.onclick = () => { N = +b.dataset.n; document.querySelectorAll('#lab-drift [data-n]').forEach((x) => x.classList.toggle('on', x === b)); run(); }));
+  $('#driftRun').onclick = run;
+  run();
+}
+
+// ───────── 🧪 선택의 세 양식 ─────────
+{
+  const W = 560, H = 220, X = (x) => 30 + x * 500, base = (x) => Math.exp(-((x - 0.5) ** 2) / 0.02);
+  const AFTER = {
+    dir: (x) => Math.exp(-((x - 0.68) ** 2) / 0.018),
+    dis: (x) => 0.85 * Math.exp(-((x - 0.25) ** 2) / 0.008) + 0.85 * Math.exp(-((x - 0.75) ** 2) / 0.008),
+    sta: (x) => 1.25 * Math.exp(-((x - 0.5) ** 2) / 0.007),
+  };
+  const TXT = { dir: '<b>방향성 선택</b>: 한쪽 극단을 선호 → 분포 전체가 한쪽으로 이동 (예: 어두운 환경에서 어두운 개체)', dis: '<b>분기성 선택</b>: 양쪽 극단을 선호, 중간이 불리 → 봉우리가 둘로 갈라짐', sta: '<b>안정화 선택</b>: 중간을 선호, 극단이 불리 → 분포가 좁아지고 변이가 줄어듦' };
+  let cur = 'dir', from = base, raf = 0;
+  const path = (fn) => { let d = ''; for (let i = 0; i <= 100; i++) { const x = i / 100; d += `${i ? 'L' : 'M'}${X(x).toFixed(1)},${(190 - fn(x) * 140).toFixed(1)}`; } return d + `L${X(1)},190 L${X(0)},190Z`; };
+  const draw = (fn) => {
+    $('#selSvg').innerHTML = `<line x1="30" y1="190" x2="530" y2="190" stroke="${css('--sub')}"/><text x="30" y="210" font-size="11">밝다</text><text x="530" y="210" font-size="11" text-anchor="end">어둡다</text>
+      <path d="${path(base)}" fill="${css('--sub')}" opacity=".22"/><path d="${path(fn)}" fill="${css('--c23')}" opacity=".55" stroke="${css('--c23')}" stroke-width="2"/>`;
+  };
+  const show = (m) => {
+    const to = AFTER[m], start = from, t0 = performance.now();
+    cancelAnimationFrame(raf);
+    const step = (now) => { const k = Math.min(1, (now - t0) / 600), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; draw((x) => start(x) + (to(x) - start(x)) * e); if (k < 1) raf = requestAnimationFrame(step); else from = to; };
+    raf = requestAnimationFrame(step);
+    setTimeout(() => { draw(to); from = to; }, 700);   // 탭이 가려져도 마지막 모양은 꼭
+    $('#selOut').innerHTML = TXT[m];
+  };
+  document.querySelectorAll('#lab-sel [data-m]').forEach((b) => (b.onclick = () => { cur = b.dataset.m; document.querySelectorAll('#lab-sel [data-m]').forEach((x) => x.classList.toggle('on', x === b)); show(cur); }));
+  draw(base); show('dir');
+}
+
+
+// ───────── 그림 ─────────
+const ARH = '<defs><marker id="arh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10Z" style="fill:var(--sub)"/></marker></defs>';
+const T = (x, y, t, o = '') => '<text x="' + x + '" y="' + y + '" ' + o + '>' + t + '</text>';
+const L = (pts) => '<path class="ln" d="M' + pts.map((p) => p.join(',')).join(' L') + '"/>';
+
+// 상동기관: 사람 팔 · 고양이 앞다리 · 고래 가슴지느러미 · 박쥐 날개
+{
+  const limb = (cx, o) => {
+    const y0 = 26, yR = y0 + o.h + 4, yC = yR + o.r + 4, yF = yC + 12, w = o.w;
+    const F = o.fl.map(([a, len], i) => { const x = cx + (i - (o.fl.length - 1) / 2) * w * 0.42, r = a * Math.PI / 180; return [x, yF, x + Math.sin(r) * len, yF + Math.cos(r) * len]; });
+    let g = '';
+    if (o.mem) g += '<path d="M' + cx + ',' + (y0 + 6) + ' ' + F.map((f) => 'L' + f[2].toFixed(1) + ',' + f[3].toFixed(1)).join(' ') + ' L' + (cx + 4) + ',' + (yF + 70) + 'Z" fill="var(--b4)" opacity=".18"/>';
+    if (o.pad) { const yMax = Math.max(...F.map((f) => f[3])); g += '<ellipse cx="' + cx + '" cy="' + ((yR + yMax) / 2 + 6) + '" rx="' + (w * 1.6) + '" ry="' + ((yMax - yR) / 2 + 14) + '" fill="var(--b2)" opacity=".12"/>'; }
+    g += '<rect x="' + (cx - w / 2) + '" y="' + y0 + '" width="' + w + '" height="' + o.h + '" rx="' + (w / 2) + '" fill="var(--b1)"/>';
+    g += '<rect x="' + (cx - w * 0.5) + '" y="' + yR + '" width="' + (w * 0.42) + '" height="' + o.r + '" rx="' + (w * 0.2) + '" fill="var(--b2)"/>';
+    g += '<rect x="' + (cx + w * 0.08) + '" y="' + yR + '" width="' + (w * 0.42) + '" height="' + o.r + '" rx="' + (w * 0.2) + '" fill="var(--b2)"/>';
+    for (let k = -1; k <= 1; k++) g += '<circle cx="' + (cx + k * w * 0.42) + '" cy="' + (yC + 5) + '" r="' + Math.max(3, w * 0.26) + '" fill="var(--b3)"/>';
+    F.forEach((f) => (g += '<line x1="' + f[0] + '" y1="' + f[1] + '" x2="' + f[2].toFixed(1) + '" y2="' + f[3].toFixed(1) + '" stroke="var(--b4)" stroke-width="' + Math.max(3, w * 0.3) + '" stroke-linecap="round"/>'));
+    return g + T(cx, 250, '<tspan font-weight="800">' + o.name + '</tspan>', 'text-anchor="middle"');
+  };
+  $('#vHom').innerHTML =
+    limb(75, { name: '사람 팔', h: 62, w: 14, r: 56, fl: [[-32, 22], [-10, 34], [-2, 38], [6, 36], [14, 30]] }) +
+    limb(225, { name: '고양이 앞다리', h: 48, w: 13, r: 62, fl: [[-20, 12], [-8, 20], [-2, 22], [4, 22], [12, 18]] }) +
+    limb(375, { name: '고래 가슴지느러미', h: 26, w: 20, r: 26, pad: true, fl: [[-14, 60], [-6, 100], [0, 110], [6, 96], [12, 64]] }) +
+    limb(525, { name: '박쥐 날개', h: 42, w: 11, r: 56, mem: true, fl: [[-45, 12], [-50, 70], [-32, 90], [-14, 85], [4, 70]] });
+}
+
+// 계통수 읽기: 분기점 돌리기
+{
+  const STATES = [['A', 'B', 'C', 'D', 'E'], ['A', 'D', 'E', 'B', 'C'], ['D', 'E', 'B', 'C', 'A']];
+  let st = 0;
+  const draw = () => {
+    const ord = STATES[st], Y = {}; ord.forEach((k, i) => (Y[k] = 28 + i * 36));
+    const XR = 40, X1 = 120, X2 = 210, XT = 300;
+    const n2 = (Y.B + Y.C) / 2, n3 = (Y.D + Y.E) / 2, n1 = (n2 + n3) / 2, r = (Y.A + n1) / 2;
+    let g = L([[XR - 22, r], [XR, r]]) + L([[XR, Y.A], [XR, n1]]) + L([[XR, Y.A], [XT, Y.A]]) + L([[XR, n1], [X1, n1]]);
+    g += L([[X1, n2], [X1, n3]]) + L([[X1, n2], [X2, n2]]) + L([[X1, n3], [X2, n3]]);
+    g += L([[X2, Y.B], [X2, Y.C]]) + L([[X2, Y.B], [XT, Y.B]]) + L([[X2, Y.C], [XT, Y.C]]);
+    g += L([[X2, Y.D], [X2, Y.E]]) + L([[X2, Y.D], [XT, Y.D]]) + L([[X2, Y.E], [XT, Y.E]]);
+    ord.forEach((k) => (g += T(XT + 8, Y[k] + 5, '종 ' + k, 'font-weight="800"')));
+    g += '<circle cx="' + X1 + '" cy="' + n1 + '" r="6" fill="var(--mk)"/>' + T(X1 - 6, n1 - 10, '분기점', 'text-anchor="end" font-size="12"');
+    g += T(XR - 24, r - 8, '뿌리', 'font-size="12"');
+    g += T(XT + 52, Y.A + 5, '← 기저 분류군 (가장 먼저 갈라짐)', 'class="mut" font-size="12"');
+    const yb = Math.min(Y.B, Y.C), ye = Math.max(Y.B, Y.C);
+    g += '<path class="ln" style="stroke:var(--c)" d="M' + (XT + 52) + ',' + (yb - 6) + ' h8 V' + (ye + 6) + ' h-8"/>' + T(XT + 68, (yb + ye) / 2 + 5, '자매 분류군 (B–C)', 'font-size="12" style="fill:var(--c)"');
+    $('#vRead').innerHTML = g;
+  };
+  $('#vReadRot').onclick = () => { st = (st + 1) % STATES.length; draw(); };
+  draw();
+}
+
+// 형질 분기도 (척추 → 경첩 턱 → 네 다리 → 양막 → 털)
+{
+  const names = ['창고기', '칠성장어', '배스', '개구리', '거북', '표범'];
+  const N = [0, 1, 2, 3, 4].map((i) => [52 + i * 82, 228 - i * 38]);
+  const tip = (i) => [40 + i * 88, 34];
+  let g = L([[30, 246], N[0]]) + L([N[0], N[4]]);
+  for (let i = 0; i < 5; i++) g += L([N[i], tip(i)]);
+  g += L([N[4], tip(5)]);
+  names.forEach((n, i) => (g += T(tip(i)[0], 22, n, 'text-anchor="middle" font-weight="800"' + (i ? '' : ' class="mut"'))));
+  const mark = (p, q, label) => {
+    const mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, dx = q[0] - p[0], dy = q[1] - p[1], d = Math.hypot(dx, dy), nx = -dy / d * 9, ny = dx / d * 9;
+    return '<line x1="' + (mx - nx) + '" y1="' + (my - ny) + '" x2="' + (mx + nx) + '" y2="' + (my + ny) + '" stroke="var(--mk)" stroke-width="5" stroke-linecap="round"/>' + T(mx + 12, my + 16, label, 'font-size="12.5" font-weight="700" style="fill:var(--mk)"');
+  };
+  ['척추', '경첩 턱', '네 다리', '양막'].forEach((t, i) => (g += mark(N[i], N[i + 1], t)));
+  g += mark(N[4], tip(5), '털');
+  $('#vTrait').innerHTML = g;
+}
+
+// 계통수 3종류: 분기도 · 계통도 · 시간 계통도
+{
+  const panel = (ox, title, X, sub, axis) => {
+    const Y = { A: 40, B: 68, C: 96, D: 124 }, n2 = 54, n1 = (n2 + Y.C) / 2, r = (n1 + Y.D) / 2;
+    let g = T(ox + 90, 18, title, 'text-anchor="middle" font-weight="800"');
+    g += L([[ox + X.r - 10, r], [ox + X.r, r]]) + L([[ox + X.r, n1], [ox + X.r, Y.D]]) + L([[ox + X.r, Y.D], [ox + X.D, Y.D]]) + L([[ox + X.r, n1], [ox + X.n1, n1]]);
+    g += L([[ox + X.n1, n2], [ox + X.n1, Y.C]]) + L([[ox + X.n1, Y.C], [ox + X.C, Y.C]]) + L([[ox + X.n1, n2], [ox + X.n2, n2]]);
+    g += L([[ox + X.n2, Y.A], [ox + X.n2, Y.B]]) + L([[ox + X.n2, Y.A], [ox + X.A, Y.A]]) + L([[ox + X.n2, Y.B], [ox + X.B, Y.B]]);
+    for (const k of 'ABCD') g += T(ox + X[k] + 5, Y[k] + 5, k, 'font-weight="700"');
+    if (axis) g += '<line class="ar" x1="' + (ox + 14) + '" y1="150" x2="' + (ox + 168) + '" y2="150"/>' + T(ox + 14, 166, '과거', 'font-size="11" class="mut"') + T(ox + 168, 166, '현재', 'font-size="11" class="mut" text-anchor="end"');
+    return g + T(ox + 90, 188, sub, 'text-anchor="middle" font-size="12" class="mut"');
+  };
+  $('#vTypes').innerHTML = ARH +
+    panel(10, '분기도 cladogram', { r: 20, n1: 60, n2: 110, A: 150, B: 150, C: 150, D: 150 }, '길이 의미 없음 · 순서만') +
+    panel(210, '계통도 phylogram', { r: 20, n1: 50, n2: 90, A: 162, B: 120, C: 142, D: 96 }, '길이 = 유전적 변화량') +
+    panel(410, '시간 계통도 chronogram', { r: 20, n1: 82, n2: 128, A: 160, B: 160, C: 160, D: 160 }, '길이 = 시간 · 끝 = 현재', true);
+}
+
+// 이종상동 vs 동종유사
+{
+  const gene = (x, y, w, t, c = 'var(--b2)') => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="24" rx="5" fill="' + c + '"/>' + T(x + w / 2, y + 17, t, 'text-anchor="middle" font-size="12" font-weight="700" style="fill:#fff"');
+  let g = ARH + T(140, 20, '이종상동 orthologous', 'text-anchor="middle" font-weight="800"');
+  g += gene(100, 32, 80, '조상 유전자') + L([[140, 56], [140, 88]]) + '<circle cx="140" cy="92" r="5" fill="var(--mk)"/>' + T(150, 82, '종분화', 'font-size="12" style="fill:var(--mk)" font-weight="700"');
+  g += L([[140, 92], [60, 92], [60, 128]]) + L([[140, 92], [220, 92], [220, 128]]) + gene(20, 128, 80, '종 1') + gene(180, 128, 80, '종 2');
+  g += T(140, 176, '다른 종 · 같은 자리의 유전자', 'text-anchor="middle" font-size="12" class="mut"');
+  g += '<line x1="300" y1="14" x2="300" y2="180" stroke="var(--line)" stroke-dasharray="4 4"/>';
+  g += T(460, 20, '동종유사 paralogous', 'text-anchor="middle" font-weight="800"');
+  g += '<rect x="340" y="40" width="240" height="12" rx="6" class="mut" opacity=".45"/>' + gene(440, 34, 40, '유전자');
+  g += '<line class="ar" x1="460" y1="66" x2="460" y2="104"/>' + T(470, 90, '유전자 중복', 'font-size="12" style="fill:var(--mk)" font-weight="700"');
+  g += '<rect x="340" y="124" width="240" height="12" rx="6" class="mut" opacity=".45"/>' + gene(410, 118, 40, '원래') + gene(470, 118, 40, '사본', 'var(--b1)');
+  g += T(460, 172, '한 종 안에 두 개 → 사본은 새 기능을 가질 수 있음', 'text-anchor="middle" font-size="12" class="mut"');
+  $('#vOrtho').innerHTML = g;
+}
+
+// 3역
+{
+  const R = [200, 214], N2 = [372, 146], B = [100, 76], A = [300, 76], E = [450, 76];
+  let g = ARH + L([[200, 234], R]) + L([R, B]) + L([R, N2]) + L([N2, A]) + L([N2, E]);
+  g += '<circle cx="' + N2[0] + '" cy="' + N2[1] + '" r="6" fill="var(--mk)"/>' + T(N2[0] + 12, N2[1] + 18, '고세균 · 진핵생물의 공통 조상', 'font-size="12" style="fill:var(--mk)"');
+  g += T(B[0], 66, '세균', 'text-anchor="middle" font-weight="800"') + T(A[0], 66, '고세균', 'text-anchor="middle" font-weight="800"') + T(E[0], 66, '진핵생물', 'text-anchor="middle" font-weight="800"');
+  g += '<path d="M112,52 C200,26 360,26 440,50" fill="none" stroke="var(--b3)" stroke-width="2.2" stroke-dasharray="6 5" marker-end="url(#arh)"/>';
+  g += T(276, 20, '미토콘드리아(프로테오박테리아) · 엽록체(남세균)', 'text-anchor="middle" font-size="12" style="fill:var(--b3)" font-weight="700"');
+  $('#vDom').innerHTML = g;
+}
+
+// 병목 현상 · 창시자 효과
+{
+  const COL = { r: 'var(--b1)', b: 'var(--b2)', y: 'var(--b4)' };
+  const pop = (cx, cy, R, spec) => {
+    const list = []; for (const [k, n] of spec) for (let i = 0; i < n; i++) list.push(k);
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+    let g = '<circle cx="' + cx + '" cy="' + cy + '" r="' + (R + 8) + '" fill="var(--card)" stroke="var(--line)"/>';
+    list.forEach((k, i) => { const rr = R * Math.sqrt((i + 0.5) / list.length), th = i * 2.39996; g += '<circle cx="' + (cx + rr * Math.cos(th)).toFixed(1) + '" cy="' + (cy + rr * Math.sin(th)).toFixed(1) + '" r="5.5" fill="' + COL[k] + '"/>'; });
+    return g;
+  };
+  const arrow = (x1, x2, y, t) => '<line class="ar" x1="' + x1 + '" y1="' + y + '" x2="' + x2 + '" y2="' + y + '"/>' + T((x1 + x2) / 2, y - 10, t, 'text-anchor="middle" font-size="12"');
+  let g = ARH + T(10, 18, '병목 현상', 'font-weight="800" style="fill:var(--c)"') + T(10, 148, '창시자 효과', 'font-weight="800" style="fill:var(--c)"');
+  g += pop(90, 70, 40, [['r', 12], ['b', 10], ['y', 8]]) + arrow(146, 250, 70, '재해로 급감') + pop(300, 70, 16, [['b', 3], ['y', 2]]) + arrow(330, 444, 70, '번식으로 회복') + pop(510, 70, 40, [['b', 18], ['y', 12]]);
+  g += pop(90, 200, 40, [['r', 12], ['b', 10], ['y', 8]]) + arrow(146, 250, 200, '소수가 새 섬으로') + pop(300, 200, 14, [['r', 3], ['y', 1]]) + arrow(330, 444, 200, '새 개체군') + pop(510, 200, 38, [['r', 21], ['y', 7]]);
+  g += T(90, 128, '원래: 빨강 · 파랑 · 노랑', 'text-anchor="middle" font-size="11.5" class="mut"') + T(510, 128, '빨강이 사라짐', 'text-anchor="middle" font-size="11.5" class="mut"') + T(510, 256, '파랑이 사라짐 · 빨강 ↑', 'text-anchor="middle" font-size="11.5" class="mut"');
+  $('#vNeck').innerHTML = g;
+}
+
+// ───────── 마인드맵 탭 ─────────
+
+// 마인드맵 그리기: branches = [[가지, 갈 곳, [잎 …]], …] · 가지를 누르면 go(갈 곳)
+function drawMindmap(svg, title, branches, centerFill) {
+  // branches = [[가지, [[잎, 설명], …]], …] · 잎을 누르면 그 설명, 가지를 누르면 가지 전체를 팝업으로
+  const COLS = ['#e07a5f', '#4a90c2', '#5fae86', '#d9a441', '#9b7bd1', '#d1607e', '#4fb0b8'];
+  const cv = drawMindmap.cv || (drawMindmap.cv = document.createElement('canvas').getContext('2d'));
+  const FONT = '"Pretendard Variable",Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const tw = (t, f) => { cv.font = f + ' ' + FONT; return cv.measureText(t).width; };
+  const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const W = 1000, cx = W / 2, ROW = 25, GAP = 16;
+  const side = { L: [], R: [] }, cnt = { L: 0, R: 0 };
+  branches.forEach((b, i) => { const k = cnt.R <= cnt.L ? 'R' : 'L'; side[k].push([b, i]); cnt[k] += b[1].length + 0.7; });
+  const hOf = (list) => list.reduce((a, [b]) => a + b[1].length * ROW + GAP, -GAP);
+  const H = Math.max(hOf(side.L), hOf(side.R)) + 40, cy = H / 2;
+  const tW = tw(title, '800 17px') + 34;
+  let g = '', minX = 0, maxX = W;
+  for (const k of ['L', 'R']) {
+    const dir = k === 'R' ? 1 : -1;
+    let y = cy - hOf(side[k]) / 2;
+    for (const [[name, leaves], i] of side[k]) {
+      const col = COLS[i % COLS.length], bh = leaves.length * ROW, by = y + bh / 2;
+      const bw = tw(name, '800 14px') + 24, bx = cx + dir * 205;
+      const x0 = cx + dir * tW / 2, x1 = bx - dir * bw / 2;
+      g += '<path d="M' + x0 + ',' + cy + ' C' + (x0 + dir * 60) + ',' + cy + ' ' + (x1 - dir * 60) + ',' + by + ' ' + x1 + ',' + by + '" fill="none" stroke="' + col + '" stroke-width="3.2"/>';
+      const lx = bx + dir * (bw / 2), lt = bx + dir * (bw / 2 + 44);
+      leaves.forEach(([t], j) => {
+        const ly = y + j * ROW + ROW / 2, ww = tw(t, '400 13.5px');
+        if (dir < 0) minX = Math.min(minX, lt - 2 - ww - 8); else maxX = Math.max(maxX, lt + 2 + ww + 8);
+        g += '<path d="M' + lx + ',' + by + ' C' + (lx + dir * 24) + ',' + by + ' ' + (lt - dir * 24) + ',' + ly + ' ' + (lt - dir * 6) + ',' + ly + '" fill="none" stroke="' + col + '" stroke-width="1.6" opacity=".8"/>';
+        g += '<g class="lf" data-b="' + i + '" data-l="' + j + '"><rect x="' + (dir > 0 ? lt - 12 : lt - ww - 4) + '" y="' + (ly - 11) + '" width="' + (ww + 16) + '" height="22" rx="6" fill="transparent"/>' +
+          '<circle cx="' + (lt - dir * 6) + '" cy="' + ly + '" r="2.6" fill="' + col + '"/>' +
+          '<text x="' + (lt + dir * 2) + '" y="' + (ly + 4.5) + '" font-size="13.5" style="fill:var(--ink)"' + (dir < 0 ? ' text-anchor="end"' : '') + '>' + esc(t) + '</text></g>';
+      });
+      g += '<g class="br" data-b="' + i + '"><rect x="' + (bx - bw / 2) + '" y="' + (by - 15) + '" width="' + bw + '" height="30" rx="15" fill="' + col + '"/><text x="' + bx + '" y="' + (by + 5) + '" text-anchor="middle" font-size="14" font-weight="800" style="fill:#fff">' + esc(name) + '</text></g>';
+      y += bh + GAP;
+    }
+  }
+  g += '<rect x="' + (cx - tW / 2) + '" y="' + (cy - 22) + '" width="' + tW + '" height="44" rx="12" style="fill:' + centerFill + '"/><text x="' + cx + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="17" font-weight="800" style="fill:#fff">' + esc(title) + '</text>';
+  svg.setAttribute('viewBox', minX + ' 0 ' + (maxX - minX) + ' ' + H);
+  svg.innerHTML = g;
+
+  svg.onclick = (e) => {
+    // 잎(개념)이나 가지를 누르면 그 문항의 정리(핵심 정리 · 외울 것 · 자주 틀리는 것)를 팝업으로 (bio-book.js)
+    const lf = e.target.closest('.lf'), br = e.target.closest('.br');
+    const code = lf ? branches[+lf.dataset.b][1][+lf.dataset.l][1] : br ? branches[+br.dataset.b][1][0][1] : null;
+    if (code && window.BioBook) window.BioBook.open(code);
+  };
+}
+// 마인드맵 팝업 (공부 탭 안에서는 화면 높이를 알 수 없어 누른 자리 근처에 띄움)
+function mmPop(title, html, col) {
+  let ov = document.getElementById('mmPop');
+  if (!ov) {
+    ov = document.createElement('div'); ov.id = 'mmPop';
+    ov.innerHTML = '<div class="mmp-box" role="dialog" aria-modal="true"><div class="mmp-h"><b></b><button type="button" class="mmp-x" aria-label="닫기">✕</button></div><div class="mmp-b"></div></div>';
+    document.body.appendChild(ov);
+    ov.addEventListener('click', (e) => { if (e.target === ov || e.target.closest('.mmp-x')) ov.hidden = true; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') ov.hidden = true; });
+  }
+  ov.querySelector('.mmp-h b').textContent = title;
+  ov.querySelector('.mmp-b').innerHTML = html;
+  ov.querySelector('.mmp-box').style.borderTopColor = col || 'var(--line)';
+  ov.hidden = false;
+  // 공부 탭 iframe 은 높이가 내용만큼이라 화면 가운데 대신 지금 보이는 곳에 맞춤
+  let top = window.scrollY + 40;
+  try { if (window.frameElement) { const r = window.frameElement.getBoundingClientRect(); top = Math.max(16, -r.top + 40); } } catch (e) {}
+  ov.querySelector('.mmp-box').style.marginTop = top + 'px';
+}
+
+{
+  const MM = {
+    21: ['Ch21 진화', [
+      ['세 가지 관찰', [['적응 · 통일성 · 다양성', '장1'], ['진화 = 변형을 통한 계승', '장2']]],
+      ['다윈 이전', [['연표 1795 ~ 1859', '장3'], ['아리스토텔레스 · 린네', '장4'], ['퀴비에 대격변설', '장5'], ['허턴 · 라이엘 점진주의', '장6'], ['라마르크 용불용설', '장7'], ['맬서스 인구론', '장8']]],
+      ['다윈 · 자연선택', [['비글호 · 갈라파고스 핀치', '장9'], ['월리스 · 종의 기원', '장10'], ['인위선택 (야생 겨자)', '장11'], ['관찰 2 · 추론 2', '장12'], ['핵심 특징 · 주의할 점', '장13'], ['라마르크 vs 다윈 (기린)', '장14'], ['자연선택 3문장', '장19']]],
+      ['직접 관찰', [['무환자나무 벌레', '장15'], ['MRSA', '장16'], ['구피', '장17'], ['DDT 모기', '장18']]],
+      ['상동성', [['상동기관 · 발생 · 흔적 · 분자', '장20'], ['계통수적 사고 (양막)', '장21'], ['수렴 진화 · 상사성', '장22']]],
+      ['화석 · 생물지리', [['고래 발목뼈 · 고래 화석', '장23'], ['판게아 · 고유종', '장24']]],
+    ]],
+    22: ['Ch22 계통발생', [
+      ['분류', [['계통발생 · 계통분류학', '장25'], ['이명법 · 계층적 분류', '장26']]],
+      ['계통수 읽기', [['분기점 · 자매 · 기저 · 회전', '장27'], ['해석할 때 주의 3가지', '장28'], ['mtDNA 고래 고기', '장29']]],
+      ['상동 vs 상사', [['구분 방법 3가지 (두더지)', '장30'], ['서열 정렬 (삽입 · 결실)', '장31']]],
+      ['분기학', [['단계통 · 측계통 · 다계통', '장32'], ['공유 조상 vs 공유 파생', '장33'], ['외군 · 형질 표 → 계통수', '장34'], ['분기도 · 계통도 · 시간 계통도', '장35']]],
+      ['계통수 고르기', [['최대 단순성', '장36'], ['최대 개연성', '장37'], ['계통학적 괄호묶기', '장38']]],
+      ['유전체 · 분자시계', [['rRNA vs mtDNA', '장39'], ['이종상동 vs 동종유사', '장40'], ['분자시계 · 보정 · 문제점', '장41'], ['HIV 기원', '장42']]],
+      ['생명의 계통수', [['2계 → 5계 → 3역', '장43'], ['수평적 유전자 전달', '장44'], ['진딧물 카로티노이드', '장45']]],
+    ]],
+    23: ['Ch23 개체군의 진화', [
+      ['소진화', [['소진화 · 개체 vs 개체군', '장46'], ['빈도를 바꾸는 3가지', '장47']]],
+      ['유전적 변이', [['필수 조건 · 표현형', '장48'], ['단일 vs 여러 유전자 형질', '장49'], ['변이 측정 (이형접합성)', '장50'], ['새 대립유전자 (점 돌연변이)', '장51'], ['유전자 수 · 위치 변경', '장52'], ['빠른 번식 · 유성생식', '장53']]],
+      ['하디-바인베르크', [['개체군 · 유전자 풀', '장54'], ['빈도 계산 (p, q)', '장55'], ['평형 p² + 2pq + q² = 1', '장56'], ['평형 조건 5가지', '장57'], ['PKU 적용', '장58']]],
+      ['유전적 부동', [['정의 · 특징', '장60'], ['창시자 효과 · 병목 현상', '장61'], ['부동의 효과 4가지', '장62']]],
+      ['유전자 흐름', [['유전자 흐름', '장63']]],
+      ['자연선택', [['적응 진화', '장59'], ['우연 · 가려내기 · 적합도', '장64'], ['방향성 · 분기성 · 안정화', '장65'], ['성선택', '장66'], ['균형선택', '장67'], ['완벽하지 못한 이유 4가지', '장68']]],
+    ]],
+  };
+  const all = () => document.querySelectorAll('svg.mm').forEach((svg) => { const ch = svg.dataset.mm; drawMindmap(svg, MM[ch][0], MM[ch][1], 'var(--c' + ch + ')'); });
+  all();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(all);   // 글꼴이 늦게 오면 글자 너비가 바뀌므로 한 번 더
+}
+
+// 사이트 테마가 바뀌면 그림 색도 다시 (단원 버튼은 CSS 변수라 그대로)
+const _vt = window.vocabTheme;
+window.vocabTheme = function () { _vt && _vt(); };
+</script>
+<script>
+// ===== 공부 탭 안에서: 높이를 내용에 맞춰 부모의 iframe 을 늘립니다 (스크롤은 사이트 하나로) =====
+if (window.BIO_EMBED) {
+  const frame = window.frameElement;
+  const root = document.scrollingElement || document.documentElement;
+  const fit = () => {
+    if (!frame) return;
+    const b = document.body, r = b.getBoundingClientRect();
+    const h = Math.ceil(r.bottom + root.scrollTop + (parseFloat(getComputedStyle(b).marginBottom) || 0)) + 'px';
+    if (frame.style.height !== h) frame.style.height = h;
+    if (root.scrollTop) root.scrollTop = 0;
+  };
+  new ResizeObserver(fit).observe(document.body);
+  document.addEventListener('toggle', () => setTimeout(fit), true);
+  window.addEventListener('load', fit);
+  setInterval(fit, 1000);
+  fit();
+}
+</script>
+<!-- 문항 팝업 · 용어 풀이 (두 생물 페이지 공용) -->
+<script src="bio-book.js"></script>
+<script>if (window.BioBook) document.querySelectorAll('#cmm .chhead').forEach((e) => BioBook.wrap(e));</script>
+<!-- 공부 페이지 사용 기록 (learnuse.sql) -->
+<script src="learn-track.js" defer></script>
+</body></html>

@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<script>window.PLUS_APP = 42;</script><script src="../plus-roster.js?v=202611170030"></script><script src="../plus.js?v=202611170030"></script>
+<script>window.PLUS_APP = 42;</script><script src="../plus-roster.js?v=202611301346"></script><script src="../plus.js?v=202611301346"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>dshsplus · 대전과학고</title>
+<title>dshs+ · 대전과학고</title>
 <meta name="description" content="대전과학고 2학년 2학기 개인 시간표 · 분반 · 교실 · 선생님 정보">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0a0a0f">
@@ -43,7 +43,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="dshsplus">
+<meta name="apple-mobile-web-app-title" content="dshs+">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <!-- 빨리 뜨게: 서버 연결을 미리 열고, 로그인 라이브러리를 화면을 읽는 동안 미리 받고, 글꼴은 화면을 막지 않게 받습니다 -->
 <link rel="preconnect" href="https://esm.sh" crossorigin>
@@ -87,7 +87,7 @@
   body.offline .study-nav, body.offline .study-view, body.offline #btnSettings, body.offline #fbBtn, body.need-login #fbBtn { display: none !important; }
   body.offline.study-open .search-section { display: block; }
   body.offline .offline-note { display: block; }
-  /* 인터넷이 없어도 단어장(vocab.html, 서비스 워커에 받아 둠)은 열 수 있습니다 — dshs-study.js 의 openOfflineLearn */
+  /* 인터넷이 없어도 공부 탭(서비스 워커에 받아 둔 bio · algograph 등)은 열 수 있습니다 — dshs-study.js 의 openOfflineLearn */
   body.offline.offline-learn .study-view { display: block !important; }
   body.offline.offline-learn .search-section, body.offline.offline-learn #result, body.offline.offline-learn #welcomeState { display: none !important; }
   .offline-note .offline-learn-btn { margin-left: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
@@ -166,6 +166,7 @@
   .class-cell:hover { transform: scale(1.05); }
   .common-cell { background: rgba(136,136,170,0.12); color: var(--text-dim); border: 1px dashed var(--border); cursor: default; }
   .common-cell:hover { transform: none; }
+  .club-cell { background: rgba(167,139,250,0.14); color: var(--text); border: 1px dashed rgba(167,139,250,0.55); cursor: pointer; }
   .class-cell .subj-name { font-size: 10.5px; font-weight: 700; }
   .class-cell .ban-name { font-size: 9px; opacity: 0.8; font-family: 'IBM Plex Mono', monospace; margin-top: 1px; }
   .color-0 { background: rgba(124,111,224,0.25); color: #a78bfa; border: 1px solid rgba(124,111,224,0.3); }
@@ -425,6 +426,26 @@
   .pick-item:hover { border-color: var(--accent1); }
   .pick-meta { margin-left: auto; font-size: 11px; color: var(--text-dim); font-family: 'IBM Plex Mono', monospace; font-weight: 400; }
   .exam-hero { background: linear-gradient(135deg, color-mix(in srgb, var(--accent2) 16%, transparent), color-mix(in srgb, var(--accent1) 14%, transparent)); border: 1px solid color-mix(in srgb, var(--accent2) 35%, transparent); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 14px; }
+  .exam-grid { display: none; }
+  @media (min-width: 900px) {
+    .study-sheet.exam-wide { max-width: 1120px; padding: 24px 28px; }
+    .exam-wide .exam-days { display: none; }
+    .exam-wide .exam-grid { display: grid; grid-template-columns: 52px repeat(5, minmax(0, 1fr)); grid-template-rows: auto repeat(4, minmax(64px, auto)); gap: 8px; }
+    .exam-wide .eg-head { display: flex; align-items: baseline; justify-content: center; gap: 7px; padding: 4px 0 6px; }
+    .exam-wide .eg-head.none { opacity: 0.45; }
+    .exam-wide .eg-row { grid-column: 1; display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: var(--text-dim); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+    .exam-wide .eg-cell { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 9px; display: flex; flex-direction: column; gap: 6px; justify-content: center; min-width: 0; }
+    .exam-wide .eg-cell .tm { font-size: 10px; color: var(--text-muted); font-family: 'IBM Plex Mono', monospace; }
+    .exam-wide .eg-cell .exam-item { font-size: 12.5px; padding: 7px 9px; }
+    .exam-wide .exam-mylist { display: flex; flex-wrap: wrap; gap: 6px; }
+    .exam-wide .exam-mylist .exam-item { margin-bottom: 0 !important; }
+    .exam-wide .exam-mylist .ban { margin-left: 10px; }
+  }
+  .exam-bar { width: 100%; text-align: left; font-family: inherit; color: var(--text); cursor: pointer; padding: 11px 14px; margin-bottom: 14px; }
+  .exam-bar .exam-dday { font-size: 19px; }
+  .exam-bar .exam-hero-tx > span { display: block; }
+  .exam-bar .exam-hero-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .exam-bar-go { font-size: 20px; color: var(--text-muted); flex-shrink: 0; }
   .exam-dday { font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 700; color: var(--accent2); line-height: 1; flex-shrink: 0; }
   .exam-hero-tx { flex: 1; min-width: 0; }
   .exam-hero-title { font-size: 14px; font-weight: 700; }
@@ -444,7 +465,7 @@
   .exam-item { border-radius: 9px; padding: 8px 11px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
   .exam-item.mine { background: color-mix(in srgb, var(--accent3) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent3) 45%, transparent); color: var(--accent3); }
   .exam-item.other { background: color-mix(in srgb, var(--text) 3%, transparent); border: 1px solid var(--border); color: var(--text-muted); font-weight: 400; }
-  .exam-item .ban { margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; opacity: 0.85; }
+  .exam-item .ban { white-space: nowrap; margin-left: auto; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; opacity: 0.85; }
   .exam-item .chk { font-size: 11px; }
   .exam-foot { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; margin-top: 12px; padding: 11px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
   .exam-line { font-size: 12px; color: var(--accent2); margin-top: 6px; font-weight: 600; }
@@ -561,6 +582,18 @@
   .study-foot { font-size: 11.5px; color: var(--text-muted); line-height: 1.7; margin-top: 12px; text-align: center; }
   /* 공부 탭: 과목 고르기 + 단어장(vocab.html) */
   .learn-subjects .study-btn { flex: 1 1 auto; }
+  .learn-parts { margin-top: -10px; margin-bottom: 12px; }   /* 묶음(영어) 안의 과목 줄: 위쪽 줄 바로 아래 */
+  .learn-parts .study-btn { padding: 7px 12px; font-size: 12.5px; }
+  .learn-parts { flex-wrap: wrap !important; }
+  .learn-parts .learn-out { flex: 0 0 auto !important; margin-left: auto; text-decoration: none; font-weight: 700; box-shadow: 0 4px 14px var(--glow); }
+  .learn-parts .learn-out:hover { color: #fff; filter: brightness(1.08); }
+  .learn-wide { display: inline-block; margin-right: 6px; padding: 2px 9px; border-radius: 8px; font-weight: 700; color: var(--accent1); background: color-mix(in srgb, var(--accent1) 14%, transparent); border: 1px solid color-mix(in srgb, var(--accent1) 45%, transparent); }
+  .learn-hint-m { display: none; }
+  @media (max-width: 640px) {
+    .learn-out span { display: none; }
+    .learn-parts .learn-out { flex: 0 0 auto !important; text-align: center; padding: 7px 14px; }
+    .learn-hint-m { display: block; margin: -4px 0 10px; font-size: 11.5px; line-height: 1.9; color: var(--text-dim); }
+  }
   /* 데모 화면 표시 (?demo) */
   .demo-badge { position: fixed; left: 50%; bottom: calc(12px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 90; pointer-events: none; font-size: 12px; font-weight: 600; color: #fff; background: rgba(20,20,30,0.78); border-radius: 999px; padding: 6px 14px; white-space: nowrap; }
   /* 급식 */
@@ -580,6 +613,9 @@
   .meal-alg { font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--text-muted); opacity: 0.8; margin-left: 2px; }
   .meal-legend { font-size: 10.5px; line-height: 1.6; }
   .learn-frame { display: block; width: 100%; min-height: 420px; border: 0; background: transparent; margin-top: 6px; }
+  /* 미적분학Ⅱ 노트처럼 틀 안에서 스크롤하는 페이지: 화면 높이만큼의 틀 */
+  .learn-frame.fill { height: calc(100vh - 28px); height: calc(100dvh - 28px); min-height: 460px; border: 1px solid var(--border); border-radius: 14px; scroll-margin-top: 14px; }
+  @media (max-width: 640px) { .learn-frame.fill { height: calc(100vh - 92px); height: calc(100dvh - 92px); border-radius: 12px; scroll-margin-top: 78px; } .learn-parts { margin-top: -6px; } }   /* 위에 붙는 탭 줄만큼 뺌 */
   .learn-pick { display: grid; gap: 10px; }
   .learn-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; cursor: pointer; font: inherit; color: inherit; }
   .learn-card .study-sub { display: block; margin-top: 2px; }
@@ -816,25 +852,27 @@
   .fr-empty { padding: 10px 13px; font-size: 12.5px; color: var(--text-muted); }
   .fr-note { text-align: left; margin-top: 8px; }
   .shared-card { border-left: 3px solid var(--c); }
-  /* 과목별 공지: 블록을 누르면 아래에 그 과목 공지 */
-  .subj-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-  .subj-box { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-height: 88px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px 13px; font-family: 'Noto Sans KR', sans-serif; color: var(--text); cursor: pointer; text-align: left; transition: border-color 0.15s, background 0.15s; }
-  .subj-box:hover { border-color: var(--text-muted); }
-  .subj-box.on { border-color: var(--accent1); }
-  .subj-name { font-size: 13.5px; font-weight: 700; line-height: 1.35; }
-  .subj-ban { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--text-dim); }
-  .subj-meta { margin-top: auto; padding-top: 6px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
-  .subj-hint { margin-top: 12px; text-align: center; font-size: 12.5px; color: var(--text-muted); padding: 14px; }
-  .subj-detail { margin-top: 16px; animation: fadeUp 0.25s ease; }
-  @media (max-width: 640px) {
-    .subj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
+  .subj-name { line-height: 1.35; }   /* 시간표 칸의 과목 이름 줄 간격 */
+  /* '할 것' 탭 안에서 수행평가 · 할 일 고르기 */
+  .do-seg { display: flex; width: 100%; max-width: 340px; }
+  .do-seg .seg-btn { flex: 1; }
+  .do-seg .tab-count { position: static; }
+  @media (max-width: 640px) { .do-seg { max-width: none; } }
+  /* 수행평가 탭 맨 아래 접힌 '지난 수행평가' */
+  .asg-past { margin-top: 22px; }
+  .asg-past summary { cursor: pointer; font-size: 13px; font-weight: 700; color: var(--text-dim); padding: 10px 2px; list-style: none; }
+  .asg-past summary::-webkit-details-marker { display: none; }
+  .asg-past summary::before { content: "▸ "; }
+  .asg-past[open] summary::before { content: "▾ "; }
+  .asg-past summary small { font-weight: 400; color: var(--text-muted); margin-left: 4px; }
   .own-tag { font-size: 11px; color: var(--text-muted); }
   .asg-card.done { opacity: 0.5; }
   .asg-card.done .asg-title { text-decoration: line-through; }
   /* 할 일 */
   .todo-add { display: flex; gap: 6px; margin-bottom: 4px; }
-  .todo-add #tdTitle { flex: 1; min-width: 0; }
+  .todo-add #tdTitle, .todo-add #tdTodayTitle { flex: 1; min-width: 0; }
+  .td-today-add { margin: 8px 0 2px; }
+  .td-todaybox .todo-row:has(+ .td-today-add) { border-bottom: none; }
   .todo-add .study-btn { flex-shrink: 0; }
   /* 할 일 기한 칩 + 고르기 메뉴 */
   .td-due { flex-shrink: 0; font-family: 'IBM Plex Mono', 'Noto Sans KR', monospace; font-size: 11px; font-weight: 600; border: 1px solid transparent; border-radius: 999px; padding: 4px 10px; cursor: pointer; background: rgba(255,255,255,0.05); color: var(--text-dim); transition: background 0.15s, opacity 0.15s, border-color 0.15s; }
@@ -973,12 +1011,17 @@
   .cdp-close:hover { color: var(--text); }
   .cdp-info-row { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; color: var(--text-dim); margin-bottom: 5px; }
   .cdp-classmates-title { font-size: 0.8rem; color: var(--text-dim); margin: 10px 0 6px; display: flex; align-items: center; gap: 6px; }
+  .cdp-seg { display: flex; gap: 6px; margin: 10px 0 6px; }
+  .cdp-seg button { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 5px 4px; white-space: nowrap;border-radius: 8px; border: 1px solid var(--border); background: none; color: var(--text-dim); font: inherit; font-size: 0.78rem; cursor: pointer; }
+  .cdp-seg button.on { background: var(--card); color: var(--text); border-color: var(--accent1); }
+  .cdp-seg button[data-k="free"].on { border-color: var(--accent3); }
+  .cdp-seg .cdp-count { padding: 1px 5px; }
   .cdp-count { background: rgba(124,111,224,0.15); color: var(--accent1); padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; }
   .cdp-classmates { display: flex; flex-direction: column; gap: 3px; max-height: 200px; overflow-y: auto; }
   .cdp-student { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 7px; cursor: pointer; transition: background 0.15s; }
   .cdp-student:hover { background: var(--card); }
-  .cdp-sname { font-size: 0.85rem; font-weight: 500; }
-  .cdp-sid { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-left: auto; }
+  .cdp-sname { font-size: 0.85rem; font-weight: 500; min-width: 3.4em; flex-shrink: 0; }
+  .cdp-sid { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text-dim); flex-shrink: 0; }
   .legend { margin-top: 20px; padding: 16px 20px; background: var(--surface); border-radius: 12px; border: 1px solid var(--border); }
   .legend-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--text-muted); text-transform: uppercase; font-family: 'IBM Plex Mono', monospace; margin-bottom: 10px; }
   .legend-items { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1032,7 +1075,7 @@
     .nav-icons { margin-bottom: 6px; }
     .icon-btn { width: 32px; height: 32px; font-size: 15px; }
     .study-nav { flex-wrap: nowrap; gap: 4px; margin: 0; }
-    /* 탭 7개(시간표 · 내 일정 · 수행평가 · 할 일 · 급식 · 공부 · 기말고사)가 좁은 폰(360px)에서도 한 줄에 들어가게 글자 크기를 화면 폭에 맞춥니다 */
+    /* 탭 5개(시간표 · 내 일정 · 할 것 · 급식 · 공부)가 좁은 폰(360px)에서도 한 줄에 들어가게 글자 크기를 화면 폭에 맞춥니다 */
     .study-nav .study-btn { flex: 1 1 0; min-width: 0; padding: 10px 1px; font-size: clamp(10.5px, 2.95vw, 13.5px); letter-spacing: -0.02em; border-radius: 11px; white-space: nowrap; position: relative; overflow: visible; }
     /* 숫자 배지는 글자 옆이 아니라 탭 오른쪽 위 모서리에 (좁은 탭에서 잘리지 않게) */
     .study-nav .tab-count { position: absolute; top: -6px; right: -3px; margin: 0; min-width: 15px; height: 15px; line-height: 15px; padding: 0 4px; font-size: 10px; letter-spacing: 0; }
@@ -1228,7 +1271,7 @@
     <button class="install-btn" id="installBtn">설치</button>
     <button class="install-x" id="installX" aria-label="닫기">✕</button>
   </div>
-  <div class="offline-note">인터넷에 연결되어 있지 않아요 · 시간표 검색과 단어장만 쓸 수 있어요<button class="offline-learn-btn" onclick="openOfflineLearn()">📚 단어장</button></div>
+  <div class="offline-note">인터넷에 연결되어 있지 않아요 · 시간표 검색과 공부 탭만 쓸 수 있어요<button class="offline-learn-btn" onclick="openOfflineLearn()">📚 공부</button></div>
   <div class="login-gate" id="loginGate">
     <div class="gate-bg" id="gateBg" aria-hidden="true"></div>
     <div class="gate-card">
@@ -1650,7 +1693,8 @@ function buildTimetableRows(name) {
     }
   });
   const natural = Math.max(...student.schedule.map(s => s.period), 7);
-  const last = showLatePeriods ? Math.max(natural, 9) : natural;
+  const club = nextClub();
+  const last = (showLatePeriods || club) ? Math.max(natural, 9) : natural;
 
   let rows = '';
   for (let p = 1; p <= last; p++) {
@@ -1663,8 +1707,11 @@ function buildTimetableRows(name) {
           tds += `<td><div class="class-cell common-cell"><div class="subj-name">${shortName(c.subject)}</div><div class="ban-name">전체</div></div></td>`;
         } else {
           const cc = 'color-' + getSubjectColor(c.subject);
-          tds += `<td><div class="class-cell ${cc}" onclick="showClassDetail('${name}','${c.subject.replace(/'/g,"\\'")}','${c.ban}',event)"><div class="subj-name">${shortName(c.subject)}</div><div class="ban-name">${c.ban}</div></div></td>`;
+          tds += `<td><div class="class-cell ${cc}" onclick="showClassDetail('${name}','${c.subject.replace(/'/g,"\\'")}','${c.ban}',event,'${day}',${p})"><div class="subj-name">${shortName(c.subject)}</div><div class="ban-name">${c.ban}</div></div></td>`;
         }
+      } else if (club && day === CLUB_SLOT.day && CLUB_SLOT.periods.includes(p)) {
+        const mine = (MY_CLUBS[student.id] || [])[/학술/.test(club.name) ? 0 : 1];
+        tds += `<td><div class="class-cell common-cell club-cell" title="${club.name} (${club.label})"${mine ? ` onclick="showClubDetail('${name}',event)"` : ''}><div class="subj-name">${mine || club.short}</div><div class="ban-name">${mine ? club.kind + ' · ' : ''}${club.label}</div></div></td>`;
       } else {
         tds += `<td><div class="empty-cell free-cell" onclick="showFreeDetail('${name}','${day}',${p},event)"><span class="free-label">공강</span></div></td>`;
       }
@@ -1673,6 +1720,30 @@ function buildTimetableRows(name) {
   }
   return rows;
 }
+
+// 동아리: 화요일 8·9교시. 학사일정(academic.json, 카톡 공지는 academic-extra.json)에서
+// 다가오는 화요일(오늘 포함)이 학술동아리인지 문화예술동아리인지 찾아 그 칸에 적습니다. 없는 주는 공강.
+const CLUB_SLOT = { day: '화', periods: [8, 9] };
+// 학번 → [학술동아리, 문화예술동아리] (학교 "학생별 학술·문예동아리" 명단, 2026-11-24)
+const MY_CLUBS = {"2101":["CHEM","글로벌리더"],"2102":["Chal.C.","사부작 힐링 클럽"],"2103":["CHEM","Echonomy"],"2104":["LIFE","Echonomy"],"2105":["Chal.C.","Mind Data Lab"],"2106":["파인애플","글로벌리더"],"2107":["CHEM","서킷 트레이닝"],"2108":["C.C","Echonomy"],"2109":["C.C","페리아고게"],"2110":["C.C","페리아고게"],"2111":["로보티즈","글로벌리더"],"2112":["LIFE","페리아고게"],"2113":["파인애플","Echonomy"],"2114":["C.C","마크로스코프"],"2116":["BIO","사부작 힐링 클럽"],"2201":["C.C","페리아고게"],"2202":["CHEM","Echonomy"],"2203":["BIO","글로벌리더"],"2204":["로보티즈","Echonomy"],"2205":["Blitz","수학자의 노트"],"2206":["로보티즈","Deframe"],"2207":["파이","플스"],"2208":["파이","마크로스코프"],"2209":["수랑사랑","Deframe"],"2210":["별누리","서킷 트레이닝"],"2211":["BIO","페리아고게"],"2212":["Blitz","페리아고게"],"2213":["파이","수학자의 노트"],"2214":["MATHrix","플스"],"2215":["Blitz","페리아고게"],"2216":["BIO","공간문화탐구"],"2301":["로보티즈","사부작 힐링 클럽"],"2302":["Blitz","마크로스코프"],"2303":["CHEM","Echonomy"],"2304":["파인애플","서킷 트레이닝"],"2305":["파인애플","Deframe"],"2306":["BIO","Echonomy"],"2307":["LIFE","사부작 힐링 클럽"],"2308":["Chal.C.","페리아고게"],"2309":["MATHrix","Echonomy"],"2310":["파인애플","Deframe"],"2311":["CHEM","과학자의 서재"],"2312":["LIFE","서킷 트레이닝"],"2313":["무한상상","드림마인드랩"],"2314":["CHEM","글로벌리더"],"2315":["로보티즈","Deframe"],"2401":["Blitz","마크로스코프"],"2402":["BIO","글로벌리더"],"2403":["BIO","마크로스코프"],"2404":["로보티즈","서킷 트레이닝"],"2405":["파이","드림마인드랩"],"2406":["로보티즈","플스"],"2407":["MATHrix","플스"],"2408":["MATHrix","Echonomy"],"2409":["무한상상","글로벌리더"],"2410":["파이","Deframe"],"2411":["별누리","사부작 힐링 클럽"],"2412":["시그마","플스"],"2413":["별누리","과학자의 서재"],"2414":["무한상상","마크로스코프"],"2415":["무한상상","수학자의 노트"],"2501":["C.C","과학자의 서재"],"2502":["파이","Echonomy"],"2503":["무한상상","서킷 트레이닝"],"2504":["CHEM","글로벌리더"],"2505":["수랑사랑","서킷 트레이닝"],"2506":["시그마","사부작 힐링 클럽"],"2507":["시그마","페리아고게"],"2508":["수랑사랑","서킷 트레이닝"],"2509":["C.C","마크로스코프"],"2510":["무한상상","플스"],"2511":["로보티즈","Deframe"],"2512":["BIO","드림마인드랩"],"2513":["Blitz","마크로스코프"],"2514":["MATHrix","서킷 트레이닝"],"2515":["파인애플","Deframe"],"2601":["파인애플","수학자의 노트"],"2602":["무한상상","플스"],"2603":["C.C","마크로스코프"],"2604":["시그마","페리아고게"],"2605":["로보티즈","서킷 트레이닝"],"2606":["CHEM","페리아고게"],"2607":["별누리","페리아고게"],"2608":["파인애플","마크로스코프"],"2609":["MATHrix","서킷 트레이닝"],"2610":["무한상상","수학자의 노트"],"2611":["Blitz","Echonomy"],"2612":["Blitz","Echonomy"],"2613":["Blitz","마크로스코프"],"2614":["CHEM","플스"],"2615":["CHEM","글로벌리더"],"2616":["수랑사랑","Deframe"]};
+let clubDays = null; // { 'YYYY-MM-DD': '학술동아리' | '문화예술동아리' }
+function nextClub() {
+  if (!clubDays) return null;
+  const d = new Date();
+  d.setDate(d.getDate() + ((2 - d.getDay() + 7) % 7));
+  const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const name = clubDays[key];
+  if (!name) return null;
+  const acad = /학술/.test(name);
+  return { name, short: acad ? '학술동아리' : '문예동아리', kind: acad ? '학술' : '문예', label: `${d.getMonth() + 1}/${d.getDate()}` };
+}
+fetch('academic.json').then(r => r.json()).then(a => {
+  const list = Array.isArray(a) ? a : (a.events || []);
+  clubDays = {};
+  for (const e of list) if (/^(학술|문화예술)동아리$/.test(e.name) && e.start) clubDays[e.start] = e.name;
+  const body = document.getElementById('ttBody');
+  if (body && currentStudentName) body.innerHTML = buildTimetableRows(currentStudentName);
+}).catch(() => {});
 
 function toggleLatePeriods() {
   showLatePeriods = !showLatePeriods;
@@ -1750,7 +1821,7 @@ function renderResult(name, student) {
     <div class="tab-panel active" id="panel-timetable">
       ${maxPeriod < 9 ? `<div class="late-bar">
         <button class="late-toggle${showLatePeriods ? ' on' : ''}" id="lateToggle" onclick="toggleLatePeriods()">${showLatePeriods ? '✓ 8·9교시 표시 중' : '8·9교시 보기'}</button>
-        <span class="late-hint">공강 칸을 누르면 같이 공강인 사람이 나와요</span>
+        <span class="late-hint">칸을 누르면 같은 반 · 그 시간 공강인 사람이 나와요</span>
       </div>` : ''}
       <div class="timetable-wrap">
         <table class="timetable">
@@ -2133,7 +2204,7 @@ const EXAM_SCHEDULE = [
       { name: '일반화학I', key: '일반화학1' } ] }
   ]},
   { date: '12/17', iso: '2026-12-17', dow: '목', slots: [
-    { band: '1교시', time: '08:20~09:10', items: [
+    { band: '2교시', time: '09:20~10:10', items: [
       { name: '인공지능 기반 정보과학 탐구', key: '인공지능정보' } ] },
     { band: '3·4교시', time: '10:50~12:10<br>(80분)', items: [
       { name: '일반생물학', key: '일반생물학' },
@@ -2154,6 +2225,19 @@ function examDDay() {
   if (diff > 0) return { label: 'D-' + diff, sub: `첫날까지 ${diff}일 남았어요` };
   if (today <= last) return { label: '진행 중', sub: '시험 기간이에요' };
   return { label: '종료', sub: '기말고사가 끝났어요' };
+}
+
+// 이 학생이 보는 시험만, 시작 · 끝 시각과 함께 (내 일정 달력 · 목록용)
+function myExams(name) {
+  const student = SCHOOL_DATA[name], out = [];
+  if (!student) return out;
+  EXAM_SCHEDULE.forEach(d => d.slots.forEach(sl => {
+    const t = sl.time.match(/(\d\d:\d\d)~(\d\d:\d\d)/);
+    sl.items.forEach(it => {
+      if (student.classes[it.key]) out.push({ name: it.name, date: d.date, dow: d.dow, band: sl.band, start: `${d.iso}T${t[1]}:00`, end: `${d.iso}T${t[2]}:00` });
+    });
+  }));
+  return out;
 }
 
 // 이 과목이 언제 시험인지 (과목 페이지용)
@@ -2194,6 +2278,25 @@ function buildExamPanel(name) {
       </div>${slots}</div>`;
   }).join('');
 
+  // 노트북처럼 넓은 화면: 요일이 가로 · 교시가 세로인 시험 시간표 (3·4교시 시험은 두 칸을 차지)
+  const grid = `<div class="exam-grid">
+    <div></div>${EXAM_SCHEDULE.map(d => {
+      const has = d.slots.some(sl => sl.items.some(it => student.classes[it.key]));
+      return `<div class="eg-head${has ? '' : ' none'}"><span class="exam-date">${d.date}</span><span class="exam-dow" style="background:${EXAM_DOW_COLOR[d.dow]}22;color:${EXAM_DOW_COLOR[d.dow]}">${d.dow}</span></div>`;
+    }).join('')}
+    ${[1, 2, 3, 4].map(r => `<div class="eg-row" style="grid-row:${r + 1}">${r}교시</div>`).join('')}
+    ${EXAM_SCHEDULE.map((d, c) => d.slots.map(sl => {
+      const n = sl.band.match(/\d/g);
+      const items = sl.items.map(it => {
+        const ban = student.classes[it.key];
+        return ban
+          ? `<div class="exam-item mine"><span class="chk">✔</span>${it.name}<span class="ban">${ban}</span></div>`
+          : `<div class="exam-item other">${it.name}</div>`;
+      }).join('');
+      return `<div class="eg-cell" style="grid-column:${c + 2};grid-row:${+n[0] + 1} / span ${n.length}"><div class="tm">${sl.time.replace('<br>', ' ')}</div>${items}</div>`;
+    }).join('')).join('')}
+  </div>`;
+
   const myList = mine.length
     ? mine.map(m => `<div class="exam-item mine" style="margin-bottom:6px"><span class="chk">✔</span>${m.name}<span class="ban">${m.date}(${m.dow}) ${m.band}</span></div>`).join('')
     : '<div style="color:var(--text-dim);font-size:0.83rem">이번 기말고사에 보는 과목이 없어요.</div>';
@@ -2211,9 +2314,10 @@ function buildExamPanel(name) {
       <div class="stat-chip"><span class="stat-num">${new Set(mine.map(m => m.date)).size}</span><span class="stat-label">시험 보는 날</span></div>
     </div>
     <div class="section-title">내 시험 과목</div>
-    <div style="margin-bottom:22px">${myList}</div>
+    <div class="exam-mylist" style="margin-bottom:22px">${myList}</div>
     <div class="section-title">날짜별 시간표 <span style="font-size:11px;color:var(--text-muted);font-weight:400">— 강조된 것이 내 시험</span></div>
-    ${days}
+    <div class="exam-days">${days}</div>
+    ${grid}
     <div class="exam-foot">
       80분 시험(수학 · 화학 · 생물 · 물리)은 10:50에 시작합니다.<br>
       실기·수행평가는 이 표에 없으며, 최종 일정은 학교 공지를 확인하세요.
@@ -2340,7 +2444,7 @@ const CLASSROOM_DATA = {
   '일반지구과학': {teacher:'', room:''},
   '자료구조와 알고리즘': {teacher:'박지훈, 이가연', room:'멀티미디어실 1', roomByBan:{'A반':'멀티미디어실 1, SW/AI실','B반':'멀티미디어실 2','C반':'멀티미디어실 1'}},
   '정보과학프로젝트': {teacher:'신요셉', room:'SW/AI실'},
-  '미적분학2': {teacher:'중간 김근배·문세현 / 기말 문세현·전경아', room:'3-5교실 (수학교실 파이)'},
+  '미적분학2': {teacher:'문세현, 전경아', room:'3-5교실 (수학교실 파이)'},
   '응용수학': {teacher:'김기탁', room:'3-2교실'},
   '컴퓨터물리해석': {teacher:'노재준, 한건우', room:'2-3교실 (1시간짜리 수업은 307호 · 노재준T)'},
   'AI바이오': {teacher:'장은영', room:'2-2교실'},
@@ -2373,7 +2477,17 @@ const TEACHER_SUBJECTS = (() => {
 })();
 const allTeachers = Object.keys(TEACHER_SUBJECTS).sort();
 
-function showClassDetail(myName, subject, ban, event) {
+// 그 요일 · 교시에 수업이 없는 학생 (공강 칸 · 수업 칸 창이 함께 씀)
+function freeAt(myName, day, period) {
+  return Object.entries(SCHOOL_DATA).filter(([n,d]) => n !== myName && !d.schedule.some(s => s.day === day && s.period === period)).map(([n,d]) => ({name:n,id:d.id})).sort((a,b)=>a.id-b.id);
+}
+function cdpListHtml(list) {
+  if (!list.length) return '<div style="color:var(--text-dim);font-size:0.8rem;padding:4px">없음</div>';
+  return list.map(c=>`<div class="cdp-student" onclick="selectName('${c.name}');document.getElementById('cdp').remove()"><span class="cdp-sname">${c.name}</span><span class="cdp-sid">${c.id}</span><span class="st-loc" data-st="${c.id}"></span></div>`).join('');
+}
+
+// 수업 칸 창. 내 시간표 칸에서 열면(day · period 있음) '같은 반 | 이 시간 공강' 두 칸으로 오간다.
+function showClassDetail(myName, subject, ban, event, day, period) {
   event.stopPropagation();
   const existing = document.getElementById('cdp');
   if (existing) existing.remove();
@@ -2381,11 +2495,26 @@ function showClassDetail(myName, subject, ban, event) {
   const info = CLASSROOM_DATA[subject] || {teacher:'',room:''};
   let roomText = info.room;
   if (info.roomByBan && info.roomByBan[ban]) roomText = info.roomByBan[ban];
+  const withFree = !!(myName && day && period);
+  const freemates = withFree ? freeAt(myName, day, period) : [];
+  const head = withFree
+    ? `<div class="cdp-seg"><button class="on" data-k="mates">같은 반 <span class="cdp-count">${classmates.length}명</span></button><button data-k="free">이 시간 공강 <span class="cdp-count" style="color:var(--accent3)">${freemates.length}명</span></button></div>`
+    : `<div class="cdp-classmates-title">${myName ? '같은 반' : '수강생'} <span class="cdp-count">${classmates.length}명</span></div>`;
   const popup = document.createElement('div');
   popup.id = 'cdp';
   popup.className = 'class-detail-popup';
-  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject">${subject}</div><div class="cdp-ban">${ban}</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div>${roomText?`<div class="cdp-info-row"><span>📍</span><span>${roomText}</span></div>`:''}${info.teacher?`<div class="cdp-info-row"><span>👩‍🏫</span><span>${info.teacher}</span></div>`:''}<div class="cdp-classmates-title">${myName ? '같은 반' : '수강생'} <span class="cdp-count">${classmates.length}명</span></div><div class="cdp-classmates">${classmates.map(c=>`<div class="cdp-student" onclick="selectName('${c.name}');document.getElementById('cdp').remove()"><span class="cdp-sname">${c.name}</span><span class="cdp-sid">${c.id}</span><span class="st-loc" data-st="${c.id}"></span></div>`).join('')}${classmates.length===0?'<div style="color:var(--text-dim);font-size:0.8rem;padding:4px">없음</div>':''}</div>`;
+  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject">${subject}</div><div class="cdp-ban">${ban}${withFree ? ` · ${day} ${period}교시` : ''}</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div>${roomText?`<div class="cdp-info-row"><span>📍</span><span>${roomText}</span></div>`:''}${info.teacher?`<div class="cdp-info-row"><span>👩‍🏫</span><span>${info.teacher}</span></div>`:''}${head}<div class="cdp-classmates">${cdpListHtml(classmates)}</div>`;
   document.body.appendChild(popup);
+  if (withFree) {
+    const box = popup.querySelector('.cdp-classmates');
+    popup.querySelectorAll('.cdp-seg button').forEach(b => b.onclick = e => {
+      e.stopPropagation();
+      popup.querySelectorAll('.cdp-seg button').forEach(x => x.classList.toggle('on', x === b));
+      box.innerHTML = cdpListHtml(b.dataset.k === 'free' ? freemates : classmates);
+      box.scrollTop = 0;
+      if (window.paintStatus) window.paintStatus(popup);
+    });
+  }
   if (window.paintStatus) window.paintStatus(popup);   // 이름 옆 내 위치 (dshs-study.js)
   positionPopup(popup, event);
 }
@@ -2395,13 +2524,38 @@ function showFreeDetail(myName, day, period, event) {
   const existing = document.getElementById('cdp');
   if (existing) existing.remove();
   const dayLabel = {'월':'월요일','화':'화요일','수':'수요일','목':'목요일','금':'금요일'};
-  const freemates = Object.entries(SCHOOL_DATA).filter(([n,d]) => n !== myName && !d.schedule.some(s => s.day === day && s.period === period)).map(([n,d]) => ({name:n,id:d.id})).sort((a,b)=>a.id-b.id);
+  const freemates = freeAt(myName, day, period);
   const popup = document.createElement('div');
   popup.id = 'cdp';
   popup.className = 'class-detail-popup';
-  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject" style="color:var(--accent3)">🕊 공강</div><div class="cdp-ban">${dayLabel[day]} ${period}교시</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div><div class="cdp-classmates-title">같이 공강인 사람 <span class="cdp-count" style="color:var(--accent3)">${freemates.length}명</span></div><div class="cdp-classmates">${freemates.length===0?'<div style="color:var(--text-dim);font-size:0.8rem;padding:4px">없음</div>':freemates.map(c=>`<div class="cdp-student" onclick="selectName('${c.name}');document.getElementById('cdp').remove()"><span class="cdp-sname">${c.name}</span><span class="cdp-sid">${c.id}</span><span class="st-loc" data-st="${c.id}"></span></div>`).join('')}</div>`;
+  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject" style="color:var(--accent3)">🕊 공강</div><div class="cdp-ban">${dayLabel[day]} ${period}교시</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div><div class="cdp-classmates-title">같이 공강인 사람 <span class="cdp-count" style="color:var(--accent3)">${freemates.length}명</span></div><div class="cdp-classmates">${cdpListHtml(freemates)}</div>`;
   document.body.appendChild(popup);
   if (window.paintStatus) window.paintStatus(popup);   // 이름 옆 내 위치 (dshs-study.js)
+  positionPopup(popup, event);
+}
+
+// 동아리 칸을 누르면 그 학생의 학술 · 문예 동아리와 같은 동아리 학생 명단 (이번 주 동아리가 위, MY_CLUBS)
+function showClubDetail(myName, event) {
+  event.stopPropagation();
+  const existing = document.getElementById('cdp');
+  if (existing) existing.remove();
+  const mine = MY_CLUBS[SCHOOL_DATA[myName]?.id];
+  if (!mine) return;
+  const club = nextClub();
+  const week = club ? (/학술/.test(club.name) ? 0 : 1) : -1;
+  const idName = {};
+  for (const [n, d] of Object.entries(SCHOOL_DATA)) idName[d.id] = n;
+  const FULL = ['학술동아리', '문화예술동아리'];
+  const sections = (week === 1 ? [1, 0] : [0, 1]).map(k => {
+    const list = Object.keys(MY_CLUBS).filter(id => MY_CLUBS[id][k] === mine[k] && idName[id]).map(Number).sort((a, b) => a - b);
+    return `<div class="cdp-classmates-title">${FULL[k]} · ${mine[k]} <span class="cdp-count">${list.length}명</span>${week === k ? ` <span style="color:var(--text-dim);font-size:0.75rem">이번 주 ${club.label}</span>` : ''}</div><div class="cdp-classmates">${list.map(id => `<div class="cdp-student" onclick="selectName('${idName[id]}');document.getElementById('cdp').remove()"><span class="cdp-sname">${idName[id]}</span><span class="cdp-sid">${id}</span><span class="st-loc" data-st="${id}"></span></div>`).join('')}</div>`;
+  }).join('');
+  const popup = document.createElement('div');
+  popup.id = 'cdp';
+  popup.className = 'class-detail-popup';
+  popup.innerHTML = `<div class="cdp-header"><div><div class="cdp-subject" style="color:#a78bfa">동아리</div><div class="cdp-ban">화요일 8 · 9교시</div></div><button class="cdp-close" onclick="document.getElementById('cdp').remove()">✕</button></div>${sections}`;
+  document.body.appendChild(popup);
+  if (window.paintStatus) window.paintStatus(popup);
   positionPopup(popup, event);
 }
 
