@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>자료구조와 알고리즘 · 원리 이해</title>
+<title>자료구조와 알고리즘 · 박지훈T</title>
 <script>
 // dshs42.app '공부' 탭 → 자료구조와 알고리즘 → 그래프 (algograph.html?embed=1). 박지훈T 기말 범위를 프린트 예제로 한 단계씩 넘겨 본다.
 // 공부 탭 안에서는 사이트 밝기(data-tone)를 따르고 높이를 내용에 맞춘다 (bio.html 과 같은 방식). 따로 열면 기기 설정을 따른다.
@@ -159,8 +159,22 @@ pre.code .cl{display:block;padding:0 12px 0 0;white-space:pre}
 pre.code .cl i{display:inline-block;width:34px;padding-right:10px;text-align:right;color:var(--muted);font-style:normal;opacity:.6;user-select:none}
 pre.code .cl.hl{background:var(--acc-bg);box-shadow:inset 3px 0 0 var(--acc);color:var(--ink);font-weight:700}
 html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
+/* 알고리즘 순서도 (flowSvg) — 지금 단계의 상자가 칠해짐 */
+.flowc{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.flowc .lab small{font-weight:500;color:var(--muted)}
+.flowb{overflow-x:auto;-webkit-overflow-scrolling:touch}
+svg.flow-svg{display:block;width:100%;min-width:560px;height:auto;margin:0 auto;font-family:inherit}
+svg.flow-svg g rect,svg.flow-svg g polygon{fill:var(--card);stroke:var(--node-line,var(--line));stroke-width:1.6;transition:fill .25s,stroke .25s}
+svg.flow-svg g.fn-d polygon{fill:var(--soft)}
+svg.flow-svg g.fn-s rect,svg.flow-svg g.fn-e rect{fill:var(--soft)}
+svg.flow-svg g text{fill:var(--ink);font-size:12px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+svg.flow-svg g.on rect,svg.flow-svg g.on polygon{fill:var(--warn-bg);stroke:var(--warn);stroke-width:3.2}
+svg.flow-svg g.on text{font-weight:800}
+svg.flow-svg .fe{fill:none;stroke:var(--muted);stroke-width:1.4}
+svg.flow-svg marker path{fill:var(--muted)}
+svg.flow-svg .fl{fill:var(--muted);font-size:10.5px;font-weight:600}
 </style></head><body><div class="wrap">
-<h1>그래프 · 트리 정리 <small>박지훈T 기말 범위</small></h1>
+<h1>그래프 · 트리 · 백트래킹 정리 <small>박지훈T 기말 범위</small></h1>
 <p class="lead">프린트 예제를 그대로 넣었어요. ▶ 를 누르거나 슬라이더를 움직여 한 단계씩 넘겨 보세요. 직접 구현은 '코드 빈칸' 칸에서 해요.</p>
 <div class="nav" id="nav"></div>
 
@@ -270,24 +284,76 @@ html.embed #nl-badge-frame,html.embed #nl-hud-frame{display:none!important}
 </section>
 
 <!-- ───────── 최단거리 ───────── -->
-<section class="view" id="v-sp" hidden>
-  <h2>최단거리 · 다익스트라 · 벨만포드</h2>
-  <div class="grid2">
-    <div class="card"><h3>다익스트라</h3><ul>
-      <li>간선이 <b>모두 0 이상</b>일 때 · 시작점 하나에서 모든 정점까지</li>
-      <li>아직 확정 안 된 정점 중 <code>dist</code> 가 가장 작은 x 를 확정(<code>check[x]=true</code>) → x 에서 나가는 간선으로 <code>dist</code> 갱신 · n−1 번</li>
-      <li>프린트 코드는 최솟값을 배열에서 찾아서 O(n²)</li>
-      <li>경로 출력: 갱신할 때 <code>from[y] = x</code> → end 에서 거꾸로 따라가며 stack 에 넣고 꺼냄</li>
-    </ul></div>
-    <div class="card"><h3>벨만포드</h3><ul>
+<section class="view" id="v-bf" hidden>
+  <h2>벨만포드 (음수 간선 · 음수 사이클)</h2>
+  <div class="card"><h3>벨만포드</h3><ul>
       <li><b>음수 간선</b>이 있어도 됨 · 모든 간선으로 갱신하기를 <b>n 번</b></li>
       <li>n−1 번이면 최단거리가 끝나야 하는데 <b>n 번째에도 갱신</b>되면 <b>음수 사이클</b></li>
       <li><code>dist[x] != inf</code> 인 간선만 씀 (아직 못 간 곳에서 출발 X)</li>
       <li>타임머신: 음수 사이클이면 -1 · 웜홀: 도로는 양방향, 웜홀은 <code>cost *= -1</code></li>
     </ul></div>
-  </div>
-  <div class="player" id="p-dij"></div>
   <div class="player" id="p-bf"></div>
+</section>
+
+<section class="view" id="v-dij" hidden>
+  <h2>다익스트라</h2>
+  <div class="card"><h3>다익스트라</h3><ul>
+      <li>간선이 <b>모두 0 이상</b>일 때 · 시작점 하나에서 모든 정점까지</li>
+      <li>아직 확정 안 된 정점 중 <code>dist</code> 가 가장 작은 x 를 확정(<code>check[x]=true</code>) → x 에서 나가는 간선으로 <code>dist</code> 갱신 · n−1 번</li>
+      <li>프린트 코드는 최솟값을 배열에서 찾아서 O(n²)</li>
+      <li>경로 출력: 갱신할 때 <code>from[y] = x</code> → end 에서 거꾸로 따라가며 stack 에 넣고 꺼냄</li>
+    </ul></div>
+  <div class="player" id="p-dij"></div>
+</section>
+
+<!-- ───────── 백트래킹 (프린트 33~40쪽) — 코드마다 한 칸 ───────── -->
+<section class="view" id="v-dfs" hidden>
+  <h2>DFS와 BFS (1260) · 백트래킹의 바탕</h2>
+  <div class="grid2">
+    <div class="card"><h3>분기한정 알고리즘 설계 방법</h3><ul>
+      <li>탐색의 효율을 높이기 위해 이득을 취할 수 있는 행위를 한다는 점에서 탐색 알고리즘과 비슷하지만, <b>정확한 근거</b>를 바탕으로 탐색을 제한하므로 항상 최적해를 보장</li>
+      <li>탐색 공간을 배제해 효율을 높이는 방법 — 탐색 과정에서 <b>더 이상 탐색할 필요가 없다</b>고 판단되는 경로는 더 진행하지 않고 <b>백트랙</b> (branch and bound)</li>
+      <li>보통 깊이 우선(DFS)으로 전체 탐색을 하다가 탐색이 불필요한 노드를 만나면 백트랙</li>
+      <li>예: 2번에서 3번으로 가려 할 때 3번 아래는 볼 필요가 없다고 판단되면 바로 9번으로 → 전체 탐색이면 11회인 것을 <b>6회</b>만에 같은 결과</li>
+    </ul></div>
+    <div class="card"><h3>대표적인 완전탐색 방법 DFS</h3><ul>
+      <li>현재 지점에서 방문할 곳이 있으면 <b>재귀 호출</b>로 계속 이동</li>
+      <li>장점: 무한히 깊은 곳을 찾을 때 효과적 · 단점: 모든 곳을 방문할 때 비효율적</li>
+      <li><b>백트래킹</b> = DFS 의 비효율적인 경로를 차단하고 목표 지점에 갈 수 있는 가능성이 있는 루트만 검사하는 방법</li>
+      <li><b>가지치기(pruning)</b>: 가능성이 없는 루트를 쳐내고 탐색 → 효율 극대화</li>
+      <li>BFS 는 큐로 가까운 정점부터 (1260 DFS와 BFS)</li>
+    </ul></div>
+  </div>
+  <div class="player" id="p-dfs"></div>
+  <div class="card exam"><h3>프린트에서 짚은 것</h3><ul>
+    <li>프린트 링크: 1260 DFS와 BFS · 15649~15652 N과 M (1)~(4) · 9663 N-Queen — 코드 빈칸 칸의 '백트래킹' 3문제</li>
+    <li>DFS 는 방문할 때 표시하고 재귀 · BFS 는 큐에 <b>넣을 때</b> 표시 (두 번 넣지 않게)</li>
+  </ul></div>
+</section>
+
+<section class="view" id="v-nm" hidden>
+  <h2>N과 M (1) (15649)</h2>
+  <div class="card"><h3>N과 M (1) — 수열 고르기</h3><ul>
+      <li>1~n 중 <b>중복 없이</b> m 개를 고른 수열을 모두 출력 (15649 · 프린트 링크에 N과 M (2)~(4) 도 있음)</li>
+      <li><code>visited[i]</code> 로 이미 고른 수를 표시, 고른 수는 <code>vec</code> 에 <code>push_back</code></li>
+      <li><code>cnt == m</code> 이면 출력하고 return → 돌아와서 <code>pop_back</code> · <code>visited[i] = false</code> 로 <b>되돌림</b> (백트래킹)</li>
+    </ul></div>
+  <div class="player" id="p-nm"></div>
+</section>
+
+<section class="view" id="v-nq" hidden>
+  <h2>N-Queen (9663)</h2>
+  <div class="card"><h3>N-Queen</h3><ul>
+      <li>N×N 체스판에 퀸 N 개를 서로 공격할 수 없게 놓는 방법의 수 (퀸은 행 · 열 · 대각선으로 이동)</li>
+      <li>DFS 수행 → <b>유망한 노드 검토</b> → 서브 트리 이동 → 백트래킹 수행</li>
+      <li>1차원 배열 <code>queen_col[row]</code> = row 행의 퀸이 놓인 열 — (0,2) (1,0) (2,3) (3,1) 이면 <b>(2, 0, 3, 1)</b> 로 충분 (2차원으로 받으면 시간 초과)</li>
+      <li>유망하지 않음: 같은 열 <code>queen_col[row] == queen_col[i]</code> 또는 대각선 <code>row − i == abs(queen_col[row] − queen_col[i])</code> (행 차이 = 열 차이)</li>
+    </ul></div>
+  <div class="player" id="p-nq"></div>
+  <div class="card exam"><h3>프린트에서 짚은 것</h3><ul>
+    <li>DFS 로만 탐색하면 첫 번째 퀸이 (1,1) 일 때 이미 안 되는 (2,1) · (2,2) 도 검사 → 가지치기로 줄임</li>
+    <li>상태 공간 트리: 현재 위치 · 지나온 길 · 유망한 자식 · 유망하지 않은 자식 (재생 화면의 오른쪽 표)</li>
+  </ul></div>
 </section>
 
 <!-- ───────── 한눈에 ───────── -->
@@ -471,6 +537,198 @@ const MINI = [];
 
 // ───────── 단계 플레이어 ─────────
 // make({ el, title, ops: html, frames: [], render(frame) → {G, fr, panel, msg} }) · setFrames(frames) 로 새 단계
+// ───────── 알고리즘 순서도 (시뮬레이션 옆, 지금 실행하는 단계가 칠해짐) ─────────
+// spec: { n: [[id, 열, 행, 모양 s|p|d|e, 글, [코드 줄 글 …]]], e: [[from, to, 글, 옆 L|R, 거리]] }
+// 단계(frame)의 ln(코드 줄 글)에 노드의 줄 글이 들어 있으면 그 노드를 칠함 — 노드 줄 글은 frame ln 의 일부로 적음
+const FLOW_CW = 200, FLOW_NW = 166, FLOW_RH = 72, FLOW_ML = 118;
+function flowWrap(t, max) {
+  const cw = (c) => (/[가-힣ㄱ-ㅎ…→·–]/.test(c) ? 12 : 6.9);
+  const out = []; let line = '', w = 0;
+  for (const word of t.split(' ')) {
+    const ww = [...word].reduce((a, c) => a + cw(c), 0);
+    if (line && w + 4 + ww > max) { out.push(line); line = word; w = ww; } else { line = line ? line + ' ' + word : word; w += (line === word ? 0 : 4) + ww; }
+  }
+  if (line) out.push(line);
+  return out;
+}
+function flowSvg(spec) {
+  const N = {}; let cols = 1, rows = 1;
+  spec.n.forEach(([id, c, r, k, t, on]) => {
+    const lines = flowWrap(t, FLOW_NW - (k === 'd' ? 34 : 18)), h = Math.max(36, lines.length * 15 + 14);
+    N[id] = { id, k, lines, on: on || [], cx: FLOW_ML + c * FLOW_CW + FLOW_NW / 2, cy: 26 + r * FLOW_RH, w: FLOW_NW, h };
+    cols = Math.max(cols, c + 1); rows = Math.max(rows, r + 1);
+  });
+  const W = FLOW_ML + cols * FLOW_CW + 10, H = 26 + (rows - 1) * FLOW_RH + 40;
+  let es = '', ls = '';
+  const lab = (x, y, t, a) => t ? `<text class="fl" x="${x}" y="${y}" text-anchor="${a}">${esc(t)}</text>` : '';
+  spec.e.forEach(([f, t, l, side, off]) => {
+    const A = N[f], B = N[t]; let p;
+    if (side) {
+      const s = side === 'L' ? -1 : 1, X = (s < 0 ? Math.min(A.cx, B.cx) : Math.max(A.cx, B.cx)) + s * (FLOW_NW / 2 + (off || 16));
+      const sx = A.cx + s * A.w / 2, ex = B.cx + s * B.w / 2;
+      p = `M${sx},${A.cy} H${X} V${B.cy} H${ex}`;
+      ls += lab(sx + s * 4, A.cy - 5, l, s < 0 ? 'end' : 'start');
+    } else if (A.cx === B.cx) {
+      const d = B.cy > A.cy ? 1 : -1;
+      p = `M${A.cx},${A.cy + d * A.h / 2} V${B.cy - d * B.h / 2}`;
+      ls += lab(A.cx + 6, A.cy + d * A.h / 2 + d * 13 + (d < 0 ? 0 : 0), l, 'start');
+    } else if (A.cy === B.cy) {
+      const s = B.cx > A.cx ? 1 : -1;
+      p = `M${A.cx + s * A.w / 2},${A.cy} H${B.cx - s * B.w / 2}`;
+      ls += lab((A.cx + B.cx) / 2, A.cy - 6, l, 'middle');
+    } else {
+      const s = B.cx > A.cx ? 1 : -1, d = B.cy > A.cy ? 1 : -1;
+      p = `M${A.cx + s * A.w / 2},${A.cy} H${B.cx} V${B.cy - d * B.h / 2}`;
+      ls += lab(A.cx + s * (A.w / 2 + 6), A.cy - 6, l, s > 0 ? 'start' : 'end');
+    }
+    es += `<path class="fe" d="${p}" marker-end="url(#flA)"/>`;
+  });
+  const ns = Object.values(N).map((n) => {
+    const x = n.cx - n.w / 2, y = n.cy - n.h / 2;
+    const shape = n.k === 'd'
+      ? `<polygon points="${x},${n.cy} ${x + 16},${y} ${x + n.w - 16},${y} ${x + n.w},${n.cy} ${x + n.w - 16},${y + n.h} ${x + 16},${y + n.h}"/>`
+      : `<rect x="${x}" y="${y}" width="${n.w}" height="${n.h}" rx="${n.k === 's' || n.k === 'e' ? n.h / 2 : 7}"/>`;
+    const t0 = n.cy - (n.lines.length - 1) * 7.5;
+    return `<g class="fn-${n.k}" data-f="${n.id}">${shape}${n.lines.map((l, i) => `<text x="${n.cx}" y="${t0 + i * 15}">${esc(l)}</text>`).join('')}</g>`;
+  }).join('');
+  return { N, html: `<svg class="flow-svg" viewBox="0 0 ${W} ${H}" style="max-width:${W}px"><defs><marker id="flA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10z"/></marker></defs>${es}${ns}${ls}</svg>` };
+}
+// 지금 단계의 노드: frame.ln 의 줄 글에 노드의 줄 글이 들어 있으면
+function flowMark(box, N, f) {
+  const keys = [].concat(f.ln || []).map((k) => k.replace(/#\d+$/, '') + (/#\d+$/.test(k) ? k.match(/#\d+$/)[0] : ''));
+  box.querySelectorAll('g[data-f]').forEach((g) => {
+    const n = N[g.dataset.f];
+    g.classList.toggle('on', n.on.some((nk) => keys.some((fk) => fk.includes(nk))));
+  });
+}
+
+// 박지훈T 플레이어의 순서도: 코드에 들어 있는 글(sig)로 고르고, 같은 코드에 함수가 둘이면(힙 push · pop, MST 크루스칼 · 프림) 지금 단계의 태그로 고름
+// 노드의 줄 글 = 코드 끝 //@태그 (frame.ln 의 태그와 똑같으면 칠함)
+const FLOWG = [
+  { sig: 'void push(int x)', n: [
+    ['p1', 0, 0, 's', 'push: heap[++hn] = x (맨 끝에 넣기)', ['p1']],
+    ['p2', 0, 1, 'd', 'i > 1 ? (아직 루트가 아님)', ['p2']],
+    ['p3', 0, 2, 'd', '부모 heap[i/2] < heap[i] ?', ['p3']],
+    ['sw', 0, 3, 'p', 'swap(부모, 나) → i /= 2 (위로)', ['p3']],
+    ['top', 1, 1, 'e', '루트까지 올라옴 — 끝', []],
+    ['p4', 1, 2, 'e', 'break — 자리를 찾음', ['p4']],
+  ], e: [['p1', 'p2'], ['p2', 'p3', '예'], ['p2', 'top', '아니오'], ['p3', 'sw', '예'], ['p3', 'p4', '아니오'], ['sw', 'p2', '', 'L', 16]] },
+  { sig: 'int pop()', n: [
+    ['o1', 0, 0, 's', 'pop: ans = heap[1] (루트)', ['o1']],
+    ['o2', 0, 1, 'p', '마지막 원소를 루트로, hn--', ['o2']],
+    ['o3', 0, 2, 'd', '자식이 있나? i*2 ≤ hn', ['o3']],
+    ['o4', 0, 3, 'd', '나 > 두 자식 ?', ['o4']],
+    ['o5', 0, 4, 'd', '왼쪽 자식이 더 큰가?', ['o5l', 'o5r']],
+    ['l', 0, 5, 'p', '왼쪽과 swap, i = i*2', ['o6l']],
+    ['r', 1, 5, 'p', '오른쪽과 swap, i = i*2+1', ['o6r']],
+    ['o7', 1, 1, 'e', 'return ans', ['o7']],
+  ], e: [['o1', 'o2'], ['o2', 'o3'], ['o3', 'o4', '예'], ['o3', 'o7', '아니오'], ['o4', 'o7', '예 → break'], ['o4', 'o5', '아니오'], ['o5', 'l', '예'], ['o5', 'r', '아니오'], ['l', 'o3', '아래로', 'L', 16], ['r', 'o3', '아래로', 'R', 16]] },
+  { sig: 'int Find(int x)', n: [
+    ['f0', 0, 0, 's', 'Find(x)', []],
+    ['f1', 0, 1, 'd', 'x == parent[x] ? (루트)', ['f1']],
+    ['fr', 0, 2, 'e', 'return x', []],
+    ['f2', 0, 3, 'p', 'parent[x] = Find(parent[x]) — 경로 압축', ['f2']],
+    ['u0', 1, 0, 's', 'Union(x, y)', []],
+    ['u1', 1, 1, 'p', 'x = Find(x), y = Find(y)', ['u1']],
+    ['u2', 1, 2, 'd', 'x == y ? (이미 같은 집합)', ['u2']],
+    ['u3', 1, 3, 'e', 'parent[y] = x — 합치기', ['u3']],
+    ['ur', 1, 4, 'e', 'return (그대로)', []],
+    ['s0', 2, 0, 's', 'isUnion(x, y)', []],
+    ['s1', 2, 1, 'p', 'x = Find(x), y = Find(y)', ['s1']],
+    ['s2', 2, 2, 'e', 'return x == y', ['s2']],
+  ], e: [['f0', 'f1'], ['f1', 'fr', '예'], ['f1', 'f2', '아니오', 'L', 16], ['u0', 'u1'], ['u1', 'u2'], ['u2', 'u3', '아니오'], ['u2', 'ur', '예', 'R', 14], ['s0', 's1'], ['s1', 's2']] },
+  ...[['void preorder', 'preorder', ['p', 'l', 'r']], ['void inorder', 'inorder', ['l', 'p', 'r']], ['void postorder', 'postorder', ['l', 'r', 'p']]].map(([sig, fn, ord]) => {
+    const T = { p: ['p', 'x 출력 (방문)', ['tp']], l: ['l', fn + '(왼쪽 자식)', ['tl']], r: ['r', fn + '(오른쪽 자식)', []] };
+    return { sig, n: [['s', 0, 0, 's', fn + '(x)', []], ['nil', 0, 1, 'd', 'x == -1 ? (자식 없음)', []], ['ret', 1, 1, 'e', 'return', []],
+      ...ord.map((k, i) => [T[k][0], 0, 2 + i, 'p', T[k][1], T[k][2]])],
+      e: [['s', 'nil'], ['nil', 'ret', '예'], ['nil', ord[0], '아니오'], [ord[0], ord[1]], [ord[1], ord[2]]] };
+  }),
+  { sig: 'sort(edges.begin()', n: [
+    ['k0', 0, 0, 's', '간선을 가중치 작은 순으로 sort', ['k0']],
+    ['k1', 0, 1, 'p', '간선 (u, v, w) 차례로 unite(u, v)', ['k1']],
+    ['k2', 0, 2, 'p', 'a = find(u), b = find(v)', ['k2']],
+    ['k3', 0, 3, 'd', 'a == b ? (사이클이 생김)', ['k3']],
+    ['k4', 0, 4, 'p', '랭크 맞춰 합치기 → true', ['k4']],
+    ['k5', 0, 5, 'p', 'total += w (간선 고름)', ['k5']],
+    ['k6', 0, 6, 'd', '고른 간선 = V - 1 개 ?', ['k6']],
+    ['end', 1, 6, 'e', '끝 — MST 완성', []],
+  ], e: [['k0', 'k1'], ['k1', 'k2'], ['k2', 'k3'], ['k3', 'k1', '예 → 버림', 'L', 16], ['k3', 'k4', '아니오'], ['k4', 'k5'], ['k5', 'k6'], ['k6', 'k1', '아니오', 'L', 34], ['k6', 'end', '예']] },
+  { sig: 'void prim()', n: [
+    ['r0', 0, 0, 's', 'check[1] = true, 1 의 간선을 pq 에', ['r0']],
+    ['w', 0, 1, 'd', 'pq 가 비었나?', []],
+    ['r1', 0, 2, 'd', '가장 싼 간선을 꺼냄: 그 정점이 아직 안 들어갔나?', ['r1']],
+    ['r2', 0, 3, 'p', 'check = true, answer += 비용', ['r2']],
+    ['r3', 0, 4, 'p', '그 정점의 간선을 pq 에', ['r3']],
+    ['r4', 1, 1, 'e', 'answer 출력', ['r4']],
+  ], e: [['r0', 'w'], ['w', 'r1', '아니오'], ['r1', 'r2', '예'], ['r1', 'w', '아니오 → 버림', 'L', 16], ['r2', 'r3'], ['r3', 'w', '', 'L', 34], ['w', 'r4', '예']] },
+  { sig: 'ind[i] += 1', n: [
+    ['w0', 0, 0, 's', '선행 관계: a[x] 에 i, ind[i]++', ['w0']],
+    ['w1', 0, 1, 'p', 'ind 가 0 인 작업을 q 에, d = work', ['w1']],
+    ['w2', 0, 2, 'p', 'x = q.front(), pop', ['w2']],
+    ['w3', 0, 3, 'p', 'x 다음 작업 y: ind[y]--, d[y] = max(d[y], d[x] + work[y])', ['w3']],
+    ['w4', 0, 4, 'd', 'ind[y] == 0 ? → q.push(y)', ['w4']],
+    ['w5', 1, 2, 'e', '가장 큰 d 출력', ['w5']],
+  ], e: [['w0', 'w1'], ['w1', 'w2'], ['w2', 'w3'], ['w3', 'w4'], ['w4', 'w3', '다음 y', 'R', 16], ['w4', 'w2', 'y 다 보면 · 다음 x', 'L', 16], ['w2', 'w5', 'n 번 다 하면']] },
+  { sig: 'from[start] = -1', n: [
+    ['d0', 0, 0, 's', 'dist = inf, dist[start] = 0', ['d0']],
+    ['d1', 0, 1, 'p', '체크 안 된 정점 중 dist 가 가장 작은 x 고르기', ['d1']],
+    ['d2', 0, 2, 'p', 'check[x] = true', ['d2']],
+    ['d3', 0, 3, 'd', 'x → y: dist[y] > dist[x] + cost ?', ['d3']],
+    ['d4', 0, 4, 'p', 'dist[y] 갱신, from[y] = x', ['d4']],
+    ['d5', 1, 1, 'e', 'dist[end] 출력', ['d5']],
+  ], e: [['d0', 'd1'], ['d1', 'd2'], ['d2', 'd3'], ['d3', 'd4', '예'], ['d4', 'd3', '다음 간선', 'R', 16], ['d3', 'd1', '간선 다 보면', 'L', 16], ['d1', 'd5', 'n-1 번 다 하면']] },
+  { sig: 'negative_cycle', n: [
+    ['b0', 0, 0, 's', 'dist = inf, dist[1] = 0', ['b0']],
+    ['b1', 0, 1, 'p', 'i = 1 … n 번: 모든 간선 (x, y, z)', ['b1']],
+    ['b2', 0, 2, 'd', 'dist[x] ≠ inf 이고 dist[y] > dist[x] + z ? → 갱신', ['b2']],
+    ['b3', 0, 3, 'd', 'n 번째 반복에서도 갱신됐나?', ['b3']],
+    ['b4', 1, 3, 'e', '음수 사이클 → -1', ['b4']],
+    ['b5', 1, 1, 'e', 'dist 출력 (못 가면 -1)', ['b5']],
+  ], e: [['b0', 'b1'], ['b1', 'b2'], ['b2', 'b3', '예'], ['b2', 'b1', '아니오 → 다음 간선', 'L', 16], ['b3', 'b4', '예'], ['b3', 'b1', '아니오', 'L', 34], ['b1', 'b5', '반복 끝']] },
+  { sig: 'void dfs(int node)', n: [
+    ['m', 0, 0, 's', 'main: 인접 리스트 정렬 → dfs(start)', ['m']],
+    ['d1', 0, 1, 'p', 'check[node] = true, node 출력', ['d1']],
+    ['lp', 0, 2, 'p', 'a[node] 의 next 를 작은 번호부터', []],
+    ['d2', 0, 3, 'd', 'check[next] == false ?', ['d2']],
+    ['d3', 0, 4, 'p', 'dfs(next) — 더 깊이', ['d3']],
+    ['end', 1, 2, 'e', '다 보면 return (돌아감)', []],
+  ], e: [['m', 'd1'], ['d1', 'lp'], ['lp', 'd2'], ['d2', 'd3', '예'], ['d2', 'lp', '아니오', 'L', 16], ['d3', 'lp', '돌아오면 다음 next', 'L', 34], ['lp', 'end', '다 보면']] },
+  { sig: 'void bfs(int start)', n: [
+    ['m', 0, 0, 's', 'main: bfs(start)', ['m']],
+    ['b0', 0, 1, 'p', 'check[start] = true, q.push(start)', ['b0']],
+    ['w', 0, 2, 'd', 'q 가 비었나?', []],
+    ['b1', 0, 3, 'p', 'node = q.front(), pop, 출력', ['b1']],
+    ['b2', 0, 4, 'd', 'next 마다: check[next] == false ?', ['b2']],
+    ['b3', 0, 5, 'p', 'check[next] = true, q.push(next)', ['b3']],
+    ['end', 1, 2, 'e', '끝', []],
+  ], e: [['m', 'b0'], ['b0', 'w'], ['w', 'b1', '아니오'], ['b1', 'b2'], ['b2', 'b3', '예'], ['b3', 'b2', '다음 next', 'R', 16], ['b2', 'w', 'next 다 보면', 'L', 16], ['w', 'end', '예']] },
+  { sig: 'void DFS(int cnt)', n: [
+    ['n0', 0, 0, 's', 'main: DFS(0)', ['n0']],
+    ['n1', 0, 1, 'd', 'cnt == m ? (다 골랐나)', ['n1']],
+    ['pr', 1, 1, 'e', 'Print() → return', ['n1']],
+    ['lp', 0, 2, 'p', 'i = 0 … n-1', []],
+    ['vis', 0, 3, 'd', 'visited[i] ? (이미 고름)', []],
+    ['n2', 0, 4, 'p', 'visited = true, push, DFS(cnt + 1)', ['n2']],
+    ['n3', 0, 5, 'p', '돌아오면 pop, visited = false', ['n3']],
+  ], e: [['n0', 'n1'], ['n1', 'pr', '예'], ['n1', 'lp', '아니오'], ['lp', 'vis'], ['vis', 'lp', '예 → continue', 'L', 16], ['vis', 'n2', '아니오'], ['n2', 'n3'], ['n3', 'lp', '다음 i', 'L', 34]] },
+  { sig: 'void nqueen(int row)', n: [
+    ['m', 0, 0, 's', 'main: nqueen(0)', ['m']],
+    ['q0', 0, 1, 'd', 'row == n ? (퀸을 다 놓음)', ['q0']],
+    ['cnt', 1, 1, 'e', 'cnt++ → return', []],
+    ['q1', 0, 2, 'p', 'col = 0 … n-1: queen_col[row] = col', ['q1']],
+    ['q2', 0, 3, 'd', 'promising(row) ? (같은 열 · 대각선 없음)', ['q2', 'p']],
+    ['rec', 0, 4, 'p', 'nqueen(row + 1) — 다음 행', []],
+    ['q3', 1, 3, 'p', '다음 열로 (백트래킹)', ['q3']],
+  ], e: [['m', 'q0'], ['q0', 'cnt', '예'], ['q0', 'q1', '아니오'], ['q1', 'q2'], ['q2', 'rec', '예'], ['q2', 'q3', '아니오'], ['q3', 'q1', '', 'R', 16], ['rec', 'q1', '돌아오면 다음 열', 'L', 16]] },
+];
+let flowLast = null;
+function pickFlow(code, ln) {
+  const cs = FLOWG.filter((s) => code.includes(s.sig));
+  if (cs.length < 2) return cs[0] || null;
+  const hit = cs.find((s) => s.n.some((n) => (n[5] || []).some((t) => ln.includes(t))));
+  return hit || (cs.includes(flowLast) ? flowLast : cs[0]);
+}
+
 function makePlayer(el, title, render) {
   el.innerHTML = `<div class="top"><b>${title}</b><span class="scen"></span></div>
     <div class="stage"><svg class="g" id="svg-${el.id}"></svg><div class="panel"></div></div>
@@ -479,7 +737,9 @@ function makePlayer(el, title, render) {
       <button class="btn pri" data-a="play">▶ 재생</button><button class="btn" data-a="next" title="다음">▶</button><button class="btn" data-a="last" title="끝">⏭</button>
       <input type="range" min="0" value="0"><span class="cnt"></span><span class="speed">${speedBtns()}</span></div>
     <div class="ops"></div>
-    <div class="codebox" hidden><div class="lab">프린트 코드 — 지금 단계에 해당하는 줄</div><pre class="code"></pre></div>`;
+    <div class="codebox" hidden><div class="lab">프린트 코드 — 지금 단계에 해당하는 줄</div><pre class="code"></pre></div>
+    <div class="flowc" hidden><div class="lab">알고리즘 순서도 <small>— 지금 실행하는 단계가 칠해져요</small></div><div class="flowb"></div></div>`;
+  const flowC = $('.flowc', el), flowB = $('.flowb', el); let flowS = null, flowN = null;
   const cbox = $('.codebox', el), pre = $('pre.code', el);
   const svg = $('svg', el), panel = $('.panel', el), msg = $('.msg', el), range = $('input[type=range]', el), cnt = $('.cnt', el), playB = $('[data-a=play]', el);
   let frames = [], i = 0, timer = null;
@@ -497,6 +757,11 @@ function makePlayer(el, title, render) {
     }
     range.max = frames.length - 1; range.value = i;
     cnt.textContent = `${i + 1} / ${frames.length}`;
+    // 순서도: 이 코드의 것 (같은 코드에 함수가 둘이면 지금 단계의 태그로)
+    const ln = f.ln || [], fs = r.code ? pickFlow(r.code, ln) : null;
+    if (fs !== flowS) { flowS = fs; flowC.hidden = !fs; flowN = null; if (fs) { const g = flowSvg(fs); flowN = g.N; flowB.innerHTML = g.html; } }
+    if (fs) { flowLast = fs; const first = !ln.length && i === 0 ? fs.n[0][0] : null;   // 태그 없는 첫 단계 = 시작 상자
+      flowB.querySelectorAll('g[data-f]').forEach((g) => g.classList.toggle('on', g.dataset.f === first || flowN[g.dataset.f].on.some((t) => ln.includes(t)))); }
   };
   SPEED_SUBS.push(() => { if (timer) { clearInterval(timer); timer = setInterval(() => go(i + 1), STEP_MS()); } });
   const stop = () => { clearInterval(timer); timer = null; playB.textContent = '▶ 재생'; };
@@ -1078,10 +1343,248 @@ if (negative_cycle) { //@b4
   MINI.push({ key: 'bf', render: p.render, frames: () => frames(SC[0].E) });
 }
 
+// ═════════ 백트래킹: DFS와 BFS (1260 예제 1) ═════════
+{
+  const P = { 1: [220, 40], 2: [90, 150], 3: [350, 150], 4: [220, 260] };
+  const E = [[1, 2], [1, 3], [1, 4], [2, 4], [3, 4]];
+  const adj = { 1: [2, 3, 4], 2: [1, 4], 3: [1, 4], 4: [1, 2, 3] };   // 정렬한 인접 리스트
+  const ids = [1, 2, 3, 4];
+  const G = { w: 440, h: 300, nodes: ids.map((i) => ({ id: i, x: P[i][0], y: P[i][1] })), edges: E.map(([u, v]) => ({ u, v })) };
+  function dfsFrames() {
+    const F = [], chk = {}, out = [], stack = [], st = {};
+    const fr = (cur, msg, hi, ln = []) => F.push({ kind: 'dfs', ln, chk: { ...chk }, out: out.slice(), list: stack.slice(), cur, msg, st: { ...st, ...(hi || {}) } });
+    fr(null, '정점 1 에서 시작: <code>dfs(1)</code>. 방문할 수 있는 정점이 여러 개면 번호가 작은 것부터 (인접 리스트를 정렬해 둠)', null, ['m']);
+    const dfs = (x) => {
+      stack.push(x); chk[x] = true; out.push(x);
+      fr(x, `<code>dfs(${x})</code>: <code>check[${x}] = true</code>, ${x} 출력 → 지금까지 ${out.join(' ')}`, null, ['d1']);
+      for (const y of adj[x]) {
+        if (chk[y]) { fr(x, `${x} → ${y}: 이미 방문 → 건너뜀`, { [ek(x, y)]: 'rej', [ek(y, x)]: 'rej' }, ['d2']); continue; }
+        st[ek(x, y)] = 'pick';
+        fr(x, `${x} → ${y}: 아직 안 감 → <code>dfs(${y})</code> 로 깊이 들어감`, { [ek(x, y)]: 'try' }, ['d2', 'd3']);
+        dfs(y);
+        fr(x, `<code>dfs(${y})</code> 이 끝나 ${x} 로 돌아옴 (재귀 호출이 끝남)`, null, ['d3']);
+      }
+      stack.pop();
+    };
+    dfs(1);
+    fr(null, `끝. DFS 순서 <b>${out.join(' ')}</b>`, null, ['m']);
+    return F;
+  }
+  function bfsFrames() {
+    const F = [], chk = {}, out = [], q = [], st = {};
+    const fr = (cur, msg, hi, ln = []) => F.push({ kind: 'bfs', ln, chk: { ...chk }, out: out.slice(), list: q.slice(), cur, msg, st: { ...st, ...(hi || {}) } });
+    chk[1] = true; q.push(1);
+    fr(null, '<code>check</code> 를 지우고 시작 정점 1 을 표시한 뒤 큐에 넣음', null, ['b0']);
+    while (q.length) {
+      const x = q.shift(); out.push(x);
+      fr(x, `큐 앞에서 ${x} 를 꺼내 출력 → 지금까지 ${out.join(' ')}`, null, ['b1']);
+      for (const y of adj[x]) {
+        if (chk[y]) { fr(x, `${x} → ${y}: 이미 표시됨 → 건너뜀`, { [ek(x, y)]: 'rej', [ek(y, x)]: 'rej' }, ['b2']); continue; }
+        chk[y] = true; q.push(y); st[ek(x, y)] = 'pick';
+        fr(x, `${x} → ${y}: <b>넣을 때</b> <code>check[${y}] = true</code> 로 표시하고 큐에 넣음`, { [ek(x, y)]: 'try' }, ['b2', 'b3']);
+      }
+    }
+    fr(null, `끝. BFS 순서 <b>${out.join(' ')}</b> — 가까운 정점(한 번에 가는 2 · 3 · 4)부터`, null, ['m']);
+    return F;
+  }
+  const DFS_CODE = `
+void dfs(int node) {
+    check[node] = true; //@d1
+    cout << node << ' '; //@d1
+    for (int i=0; i<a[node].size(); i++) {
+        int next = a[node][i]; //@d2
+        if (check[next] == false) { //@d2
+            dfs(next); //@d3
+        }
+    }
+}
+// main: 인접 리스트를 정렬하고 dfs(start) //@m`;
+  const BFS_CODE = `
+void bfs(int start) {
+    queue<int> q; //@b0
+    memset(check,false,sizeof(check)); //@b0
+    check[start] = true; //@b0
+    q.push(start); //@b0
+    while (!q.empty()) {
+        int node = q.front(); //@b1
+        q.pop(); //@b1
+        cout << node << ' '; //@b1
+        for (int i=0; i<a[node].size(); i++) {
+            int next = a[node][i]; //@b2
+            if (check[next] == false) { //@b2
+                check[next] = true; //@b3
+                q.push(next); //@b3
+            }
+        }
+    }
+}
+// main: bfs(start) //@m`;
+  const p = makePlayer($('#p-dfs'), 'DFS와 BFS (1260 예제: 정점 4 · 간선 5 · 시작 1)', (f) => {
+    const n = {}; for (const i in f.chk) n[i] = 'done'; for (const i of f.list) n[i] = 'seen'; if (f.cur) n[f.cur] = 'cur';
+    return { code: f.kind === 'dfs' ? DFS_CODE : BFS_CODE, G, fr: { n, e: f.st }, msg: f.msg,
+      panel: `<div class="tw"><table class="t"><tr><th>정점</th>${ids.map((i) => `<th>${i}</th>`).join('')}</tr><tr><th>check</th>${ids.map((i) => `<td class="${f.chk[i] ? 'ok' : 'dim'}">${f.chk[i] ? 'T' : 'F'}</td>`).join('')}</tr></table></div>
+        <div class="lab">${f.kind === 'dfs' ? '재귀 호출 (아래가 먼저)' : '큐 (왼쪽이 먼저 나옴)'}</div><div class="out">${f.list.join(f.kind === 'dfs' ? ' → ' : ' ') || '&nbsp;'}</div>
+        <div class="lab">출력</div><div class="out">${f.out.join(' ') || '&nbsp;'}</div>` };
+  });
+  scenBtns(p, ['DFS (재귀)', 'BFS (큐)'], (k) => p.set(k ? bfsFrames() : dfsFrames()));
+  p.set(dfsFrames());
+  MINI.push({ key: 'dfs', render: p.render, frames: dfsFrames });
+}
+
+// ═════════ 백트래킹: N과 M (1) — n = 4, m = 2 의 상태 공간 트리 ═════════
+{
+  const N = 4, M = 2;
+  const pos = { r: [220, 30] };
+  for (let a = 1; a <= N; a++) {
+    pos['a' + a] = [55 + (a - 1) * 110, 105];
+    const kids = [1, 2, 3, 4].filter((b) => b !== a);
+    kids.forEach((b, k) => { pos['a' + a + 'b' + b] = [55 + (a - 1) * 110 + (k - 1) * 34, 185]; });
+  }
+  function frames() {
+    const F = [], vis = {}, vec = [], out = [], seen = new Set(['r']), done = new Set();
+    const fr = (cur, msg, ln = []) => F.push({ ln, vis: { ...vis }, vec: vec.slice(), out: out.slice(), cur, msg, seen: new Set(seen), done: new Set(done) });
+    fr('r', '<code>DFS(0)</code>: 아직 아무것도 안 고름 (cnt = 0)', ['n0']);
+    const dfs = (cnt, at) => {
+      if (cnt === M) {
+        out.push(vec.join(' ')); done.add(at);
+        fr(at, `cnt = ${M} → <b>${vec.join(' ')}</b> 출력하고 return`, ['n1']);
+        return;
+      }
+      for (let i = 1; i <= N; i++) {
+        if (vis[i]) continue;
+        const id = at === 'r' ? 'a' + i : at + 'b' + i;
+        vis[i] = true; vec.push(i); seen.add(id);
+        fr(id, `${i} 를 고름: <code>visited</code> 표시 · <code>vec.push_back(${i})</code> → <code>DFS(${cnt + 1})</code>`, ['n2']);
+        dfs(cnt + 1, id);
+        vec.pop(); vis[i] = false;
+        fr(at, `돌아와서 <code>vec.pop_back()</code> · <code>visited</code> 해제 → ${i} 를 다시 쓸 수 있게 (백트래킹)`, ['n3']);
+      }
+    };
+    dfs(0, 'r');
+    fr(null, `끝. 수열 ${out.length} 개 (4 × 3) — 같은 수는 한 수열에 한 번만`, ['n0']);
+    return F;
+  }
+  const NM_CODE = `
+void DFS(int cnt) {
+    if (cnt == m) { //@n1
+        Print(); //@n1
+        return; //@n1
+    }
+    for (int i = 0; i < n; i++) {
+        if (visited[i]) continue;
+        visited[i] = true; //@n2
+        vec.push_back(arr[i]); //@n2
+        DFS(cnt + 1); //@n2
+        vec.pop_back(); //@n3
+        visited[i] = false; //@n3
+    }
+}
+// main: DFS(0) //@n0`;
+  const ids = Object.keys(pos);
+  const label = (id) => (id === 'r' ? '시작' : id.slice(-1));
+  const p = makePlayer($('#p-nm'), 'N과 M (1) — n = 4, m = 2 의 상태 공간 트리', (f) => {
+    const nodes = ids.filter((id) => f.seen.has(id)).map((id) => ({ id, label: label(id), x: pos[id][0], y: pos[id][1] }));
+    const edges = nodes.filter((nd) => nd.id !== 'r').map((nd) => ({ u: nd.id.length > 2 ? nd.id.slice(0, 2) : 'r', v: nd.id }));
+    const path = new Set(); if (f.cur) { let c = f.cur; while (c && c !== 'r') { path.add(c); c = c.length > 2 ? c.slice(0, 2) : 'r'; } }
+    const n = { r: 'seen' }; for (const id of f.seen) if (id !== 'r') n[id] = f.done.has(id) ? 'done' : 'dim'; for (const id of path) n[id] = 'seen'; if (f.cur) n[f.cur] = 'cur';
+    const e = {}; for (const id of path) e[ek(id.length > 2 ? id.slice(0, 2) : 'r', id)] = 'pick';
+    return { code: NM_CODE, G: { w: 440, h: 215, nodes, edges, r: 14 }, fr: { n, e }, msg: f.msg,
+      panel: `<div class="tw"><table class="t"><tr><th>수</th>${[1, 2, 3, 4].map((i) => `<th>${i}</th>`).join('')}</tr><tr><th>visited</th>${[1, 2, 3, 4].map((i) => `<td class="${f.vis[i] ? 'hi' : 'dim'}">${f.vis[i] ? 'T' : 'F'}</td>`).join('')}</tr></table></div>
+        <div class="lab">vec (지금 고른 수)</div><div class="out">${f.vec.join(' ') || '&nbsp;'}</div>
+        <div class="lab">출력 (${f.out.length})</div><div class="out" style="letter-spacing:0;font-size:13px;white-space:pre-line">${f.out.join('\n') || '&nbsp;'}</div>` };
+  });
+  p.set(frames());
+}
+
+// ═════════ 백트래킹: N-Queen (n = 4) ═════════
+{
+  const N = 4, S = 74, X0 = 70, Y0 = 40;
+  const cells = []; for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) cells.push([r, c]);
+  const cid = (r, c) => 'c' + r + c;
+  function frames(firstOnly) {
+    const F = [], qc = [], st = { tries: 0, cnt: 0 };
+    let stop = false;
+    const fr = (cur, msg, bad, ln = [], conf) => F.push({ ln, qc: qc.slice(), cur, bad, conf, msg, tries: st.tries, cnt: st.cnt });
+    fr(null, '<code>nqueen(0)</code>: 0번째 행부터. 한 행에 퀸은 하나라서 <code>queen_col[row]</code> 에 열만 적어요', false, ['m']);
+    const nq = (row) => {
+      if (row === N) {
+        st.cnt++;
+        fr(null, `row == n → 퀸 ${N} 개를 모두 놓음 → <b>cnt = ${st.cnt}</b> · 해 (${qc.join(', ')})`, false, ['q0']);
+        if (firstOnly) stop = true;
+        return;
+      }
+      for (let col = 0; col < N && !stop; col++) {
+        qc[row] = col; st.tries++;
+        let conf = null;
+        for (let i = 0; i < row; i++) if (qc[i] === col || row - i === Math.abs(col - qc[i])) { conf = i; break; }
+        if (conf !== null) {
+          fr([row, col], `(${row}, ${col}) 에 놓아 봄 → ${qc[conf] === col ? `${conf}행 퀸과 <b>같은 열</b>` : `${conf}행 퀸과 <b>대각선</b> (행 차이 ${row - conf} = 열 차이 ${Math.abs(col - qc[conf])})`} → 유망하지 않음 → 가지치기, 다음 열로`, true, ['p', 'q1'], conf);
+          continue;
+        }
+        fr([row, col], `(${row}, ${col}) 에 놓아 봄 → 유망함 → <code>nqueen(${row + 1})</code> 로 다음 행`, false, ['p', 'q1', 'q2']);
+        nq(row + 1);
+        if (stop) return;
+      }
+      qc.length = row;
+      if (row > 0 && !stop) fr(null, `${row}행에 놓을 수 있는 열을 다 봄 → <b>${row - 1}행으로 백트래킹</b> (퀸을 다음 열로 옮겨 봄)`, false, ['q3']);
+    };
+    nq(0);
+    fr(null, firstOnly ? `첫 번째 해 (${qc.join(', ')}) 를 찾음 · 놓아 본 횟수 ${st.tries}` : `끝. <b>cnt = ${st.cnt}</b> (해 2개: (1, 3, 0, 2) · (2, 0, 3, 1)) · 놓아 본 횟수 ${st.tries} — 4⁴ = 256 을 다 보지 않음 (가지치기)`, false, ['m']);
+    return F;
+  }
+  const NQ_CODE = `
+bool promising(int row) {
+    for (int i = 0; i < row; i++) { //@p
+        if (queen_col[row] == queen_col[i] || //@p
+                row - i == abs(queen_col[row] - queen_col[i])) { //@p
+            return false; //@p
+        }
+    }
+    return true;
+}
+void nqueen(int row) {
+    if (row == n) { //@q0
+        cnt++; //@q0
+        return; //@q0
+    }
+    for (int col = 0; col < n; col++) { //@q1
+        queen_col[row] = col; //@q1
+        if (promising(row)) { //@q2
+            nqueen(row + 1); //@q2
+        }
+        // 아니면 다음 열로 (백트래킹) //@q3
+    }
+}
+// main: nqueen(0); cout << cnt; //@m`;
+  const p = makePlayer($('#p-nq'), 'N-Queen (n = 4) — 체스판 · queen_col', (f) => {
+    const n = {}, nodes = [], edges = [];
+    for (const [r, c] of cells) {
+      const q = f.qc[r] === c && !(f.cur && f.cur[0] === r);
+      nodes.push({ id: cid(r, c), label: q ? '♛' : '', x: X0 + c * S, y: Y0 + r * S });
+      if (q) n[cid(r, c)] = 'done';
+      else if ((r + c) % 2) n[cid(r, c)] = 'dim';
+    }
+    if (f.cur) {
+      const [r, c] = f.cur;
+      nodes.find((x) => x.id === cid(r, c)).label = '♛';
+      n[cid(r, c)] = f.bad ? 'bad' : 'cur';
+      if (f.conf !== null && f.conf !== undefined) { n[cid(f.conf, f.qc[f.conf])] = 'bad'; edges.push({ u: cid(f.conf, f.qc[f.conf]), v: cid(r, c), k: 'conf' }); }
+    }
+    const e = { [ek(edges[0]?.u, edges[0]?.v)]: 'rej' };
+    return { code: NQ_CODE, G: { w: 440, h: Y0 * 2 + S * (N - 1), nodes, edges, r: 24 }, fr: { n, e }, msg: f.msg,
+      panel: `<div class="lab">queen_col (행 → 열)</div>${arrHtml([0, 1, 2, 3].map((r) => (r < f.qc.length ? f.qc[r] : '')), 0, f.cur ? { [f.cur[0]]: f.bad ? '' : 'hi' } : {}, (k) => k + '행')}
+        <div class="tw"><table class="t"><tr><th>cnt</th><td class="${f.cnt ? 'ok' : ''}">${f.cnt}</td><th>놓아 본 횟수</th><td>${f.tries}</td></tr></table></div>
+        <div class="lab">상태 공간 트리의 노드</div><ul class="el"><li class="ok">♛ 초록 테두리 = 놓은 퀸 (지나온 길)</li><li class="hi">♛ 강조 = 지금 놓아 보는 자리 (유망)</li><li class="bad">♛ 빨강 = 유망하지 않은 자식 → 가지치기</li></ul>` };
+  });
+  scenBtns(p, ['끝까지 (cnt = 2)', '첫 번째 해까지'], (k) => p.set(frames(!!k)));
+  p.set(frames(false));
+  MINI.push({ key: 'nq', render: p.render, frames: () => frames(true) });
+}
+
 // ───────── 입출력 예시 ─────────
 // 아래 IO_EX 줄은 node scripts/build-algo.mjs 가 '코드 빈칸' 문제의 테스트(정답 코드를 실제로 돌린 출력)로 채웁니다. 손으로 고치지 않습니다.
 // 이 페이지의 코드는 핵심만 잘라 둔 것이라, 같은 코드를 넣은 전체 프로그램(그 문제)을 돌린 입출력을 보여 줍니다.
-const IO_EX = {"heap":[{"title":"최대 힙 (배열로 구현)","tests":[{"in":"13\n0\n1\n2\n0\n0\n3\n2\n1\n0\n0\n0\n0\n0\n","out":"0\n2\n1\n3\n2\n1\n0\n0\n"},{"in":"12\n5\n9\n3\n7\n0\n0\n8\n1\n0\n0\n0\n0\n","out":"9\n7\n8\n5\n3\n1\n"}]}],"uf":[{"title":"Union-Find (경로 압축)","tests":[{"in":"","out":"1\n1\n3\n4\n4\n4\n7\n2와 4는 같은 집합인가? 0\n2와 4는 같은 집합인가? 1\n","same":true}]}],"tree":[{"title":"트리 순회 (전위 · 중위 · 후위)","tests":[{"in":"7\nA B C\nB D .\nC E F\nE . .\nF . G\nD . .\nG . .\n","out":"ABDCEFG\nDBAECFG\nDBEGFCA\n","same":true},{"in":"8\nA B E\nB C .\nC . D\nD . .\nE F G\nF . .\nG H .\nH . .\n","out":"ABCDEFGH\nCDBAFEHG\nDCBFHGEA\n"}]}],"mst":[{"title":"크루스칼 (Kruskal)","tests":[{"in":"6 9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]},{"title":"프림 (Prim)","tests":[{"in":"6\n9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]}],"topo":[{"title":"작업 (위상정렬) ★시험에 낸다고 하심","tests":[{"in":"7\n5 0\n1 1 1\n3 1 2\n6 1 1\n1 2 2 4\n8 2 2 4\n4 3 3 5 6\n","out":"23\n","same":true},{"in":"5\n3 0\n2 0\n4 1 1\n1 2 1 2\n5 2 3 4\n","out":"12\n"}]}],"dij":[{"title":"최소비용 구하기 (다익스트라)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n"}]},{"title":"최소비용 구하기 2 (다익스트라 · 경로 출력)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n3\n1 4 5 \n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n4\n1 3 2 4 \n"}]}],"bf":[{"title":"타임머신 (벨만포드)","tests":[{"in":"3 4\n1 2 4\n1 3 3\n2 3 -1\n3 1 -2\n","out":"4\n3\n","same":"타임머신 예제 1"},{"in":"3 4\n1 2 4\n1 3 3\n2 3 -4\n3 1 -2\n","out":"-1\n","same":"예제 2 (음수 사이클)"},{"in":"3 2\n1 2 4\n1 2 3\n","out":"3\n-1\n"}]}]};
+const IO_EX = {"heap":[{"title":"최대 힙 (배열로 구현)","tests":[{"in":"13\n0\n1\n2\n0\n0\n3\n2\n1\n0\n0\n0\n0\n0\n","out":"0\n2\n1\n3\n2\n1\n0\n0\n"},{"in":"12\n5\n9\n3\n7\n0\n0\n8\n1\n0\n0\n0\n0\n","out":"9\n7\n8\n5\n3\n1\n"}]}],"uf":[{"title":"Union-Find (경로 압축)","tests":[{"in":"","out":"1\n1\n3\n4\n4\n4\n7\n2와 4는 같은 집합인가? 0\n2와 4는 같은 집합인가? 1\n","same":true}]}],"tree":[{"title":"트리 순회 (전위 · 중위 · 후위)","tests":[{"in":"7\nA B C\nB D .\nC E F\nE . .\nF . G\nD . .\nG . .\n","out":"ABDCEFG\nDBAECFG\nDBEGFCA\n","same":true},{"in":"8\nA B E\nB C .\nC . D\nD . .\nE F G\nF . .\nG H .\nH . .\n","out":"ABCDEFGH\nCDBAFEHG\nDCBFHGEA\n"}]}],"mst":[{"title":"크루스칼 (Kruskal)","tests":[{"in":"6 9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]},{"title":"프림 (Prim)","tests":[{"in":"6\n9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]}],"topo":[{"title":"작업 (위상정렬) ★시험에 낸다고 하심","tests":[{"in":"7\n5 0\n1 1 1\n3 1 2\n6 1 1\n1 2 2 4\n8 2 2 4\n4 3 3 5 6\n","out":"23\n","same":true},{"in":"5\n3 0\n2 0\n4 1 1\n1 2 1 2\n5 2 3 4\n","out":"12\n"}]}],"dij":[{"title":"최소비용 구하기 (다익스트라)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n"}]},{"title":"최소비용 구하기 2 (다익스트라 · 경로 출력)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n3\n1 4 5 \n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n4\n1 3 2 4 \n"}]}],"bf":[{"title":"타임머신 (벨만포드)","tests":[{"in":"3 4\n1 2 4\n1 3 3\n2 3 -1\n3 1 -2\n","out":"4\n3\n","same":"타임머신 예제 1"},{"in":"3 4\n1 2 4\n1 3 3\n2 3 -4\n3 1 -2\n","out":"-1\n","same":"예제 2 (음수 사이클)"},{"in":"3 2\n1 2 4\n1 2 3\n","out":"3\n-1\n"}]}],"dfs":[{"title":"DFS와 BFS (백준 1260)","tests":[{"in":"4 5 1\n1 2\n1 3\n1 4\n2 4\n3 4\n","out":"1 2 4 3 \n1 2 3 4 \n","same":true},{"in":"5 5 3\n5 4\n5 2\n1 2\n3 4\n3 1\n","out":"3 1 2 5 4 \n3 1 4 2 5 \n"},{"in":"1000 1 1000\n999 1000\n","out":"1000 999 \n1000 999 \n"}]}],"nm":[{"title":"N과 M (1) (백준 15649)","tests":[{"in":"3 1\n","out":"1 \n2 \n3 \n"},{"in":"4 2\n","out":"1 2 \n1 3 \n1 4 \n2 1 \n2 3 \n2 4 \n3 1 \n3 2 \n3 4 \n4 1 \n4 2 \n4 3 \n","same":true},{"in":"4 4\n","out":"1 2 3 4 \n1 2 4 3 \n1 3 2 4 \n1 3 4 2 \n1 4 2 3 \n1 4 3 2 \n2 1 3 4 \n2 1 4 3 \n2 3 1 4 \n2 3 4 1 \n2 4 1 3 \n2 4 3 1 \n3 1 2 4 \n3 1 4 2 \n3 2 1 4 \n3 2 4 1 \n3 4 1 2 \n3 4 2 1 \n4 1 2 3 \n4 1 3 2 \n4 2 1 3 \n4 2 3 1 \n4 3 1 2 \n4 3 2 1 \n"}]}],"nq":[{"title":"N-Queen (백준 9663)","tests":[{"in":"4\n","out":"2\n","same":true},{"in":"8\n","out":"92\n"},{"in":"6\n","out":"4\n"}]}]};
 for (const [key, list] of Object.entries(IO_EX)) {
   const box = (s, none) => s.trim() ? `<pre>${esc(s.replace(/\n$/, ''))}</pre>` : `<pre class="none">${none}</pre>`;
   const n = list.reduce((a, x) => a + x.tests.length, 0);
@@ -1092,9 +1595,9 @@ for (const [key, list] of Object.entries(IO_EX)) {
 
 // ───────── 칸 고르기 (이 기기에 기억) ─────────
 {
-  const TABS = [['heap', '힙'], ['uf', 'Union-Find'], ['tree', '트리'], ['mst', 'MST'], ['topo', '위상정렬'], ['sp', '최단거리'], ['sum', '한눈에']];
+  const TABS = [['heap', '힙'], ['uf', 'Union-Find'], ['tree', '트리'], ['mst', 'MST'], ['topo', '위상정렬'], ['bf', '벨만포드'], ['dij', '다익스트라'], ['dfs', 'DFS · BFS'], ['nm', 'N과 M'], ['nq', 'N-Queen'], ['sum', '한눈에']];
   let at = 'heap';
-  try { const s = localStorage.getItem('algograph-tab'); if (TABS.some((t) => t[0] === s)) at = s; } catch (e) {}
+  try { let s = localStorage.getItem('algograph-tab'); s = { sp: 'dij', bt: 'dfs' }[s] || s; if (TABS.some((t) => t[0] === s)) at = s; } catch (e) {}
   const nav = $('#nav');
   nav.innerHTML = TABS.map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('');
   const open = (k) => {
@@ -1118,8 +1621,10 @@ for (const [key, list] of Object.entries(IO_EX)) {
     ['kruskal', 'mst', '크루스칼', 'O(E log E)', '정렬 + Union-Find', ['가벼운 간선부터, 사이클이 안 생기면 채택', '간선 n−1 개면 끝 (예제 합 31)']],
     ['prim', 'mst', '프림', 'O(n²)', '우선순위 큐 (−가중치)', ['트리에 맞닿은 가장 가벼운 간선으로 정점 추가', '이미 트리에 있는 정점이면 버림 (예제 합 31)']],
     ['topo', 'topo', '위상정렬 · 작업', 'O(V+E)', '진입 차수 + 큐', ['진입 차수 0 부터 꺼내고 다음 정점 차수 −1', 'd[y] = max(d[y], d[x] + work[y]) · 답 23 (시험!)']],
-    ['dij', 'sp', '다익스트라', 'O(n²)', 'dist · check', ['가장 가까운 미확정 정점을 확정하고 이웃 dist 갱신', '간선이 음수면 못 씀 · 경로는 from[]']],
-    ['bf', 'sp', '벨만포드', 'O(VE)', '간선 목록', ['모든 간선 갱신을 n 번', 'n 번째에도 바뀌면 음수 사이클 (타임머신 -1 · 웜홀 YES)']],
+    ['dij', 'dij', '다익스트라', 'O(n²)', 'dist · check', ['가장 가까운 미확정 정점을 확정하고 이웃 dist 갱신', '간선이 음수면 못 씀 · 경로는 from[]']],
+    ['bf', 'bf', '벨만포드', 'O(VE)', '간선 목록', ['모든 간선 갱신을 n 번', 'n 번째에도 바뀌면 음수 사이클 (타임머신 -1 · 웜홀 YES)']],
+    ['dfs', 'dfs', 'DFS와 BFS', 'O(V+E)', '재귀 · 큐 + check', ['DFS: 갈 수 있으면 재귀로 끝까지 (1 2 4 3)', 'BFS: 큐로 가까운 것부터, 넣을 때 표시 (1 2 3 4)']],
+    ['nq', 'nq', 'N-Queen (백트래킹)', '가지치기', 'queen_col[row]', ['같은 열 · 대각선이면 유망하지 않음 → 다음 열로', 'n = 4 → 2가지 · n = 8 → 92가지']],
   ];
   $('#sumSpeed').innerHTML = speedBtns();
   const grid = $('#sumGrid');

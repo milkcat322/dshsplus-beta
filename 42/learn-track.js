@@ -7,7 +7,7 @@
   'use strict';
   var file = (location.pathname.split('/').pop() || '').replace(/\.html$/, '');
   var EMBED = new URLSearchParams(location.search).has('embed') && window.parent !== window;
-  var PART = { bio: 'bio', bio2: 'bio2', calc: 'calc', calc2: 'calc2', phys: 'phys', phys2: 'phys2', algo: 'algo', algograph: 'algograph' };   // 파일 → LEARN_SUBJECTS 의 파트 id (단어장은 주소의 #과목)
+  var PART = { bio: 'bio', bio2: 'bio2', calc: 'calc', calc2: 'calc2', phys: 'phys', phys2: 'phys2', algo: 'algo', algograph: 'algograph', algolee: 'algolee', lang: 'lang' };   // 파일 → LEARN_SUBJECTS 의 파트 id (단어장은 주소의 #과목)
   var NAME = /^[a-z][a-z0-9_]{0,23}$/;
   var IDLE = 120000, TICK = 5000, SEND = 30000, REOPEN = 300000;
   var top = window;
@@ -23,10 +23,11 @@
     var s = 'home', e;
     try {
       if (file === 'vocab') { e = document.querySelector('.nav-tab.active'); if (e) s = e.dataset.tab; }
-      else if (file === 'bio') { if (bioLeaf && bioLeaf.open) s = bioLeaf.dataset.m; }
+      else if (file === 'bio') { if (document.documentElement.dataset.cc) s = document.documentElement.dataset.cc; else if (bioLeaf && bioLeaf.open) s = bioLeaf.dataset.m; }   // 전체 개념: cc17 · cc18
       else if (file === 'bio2') { s = document.documentElement.dataset.ch || 'home'; }   // 단원 ch21 · ch22 · ch23
       else if (file === 'algo') { s = document.documentElement.dataset.p || 'home'; }   // 코드 빈칸: 푸는 문제 id
-      else { e = document.querySelector('section.view:not([hidden])'); if (e) s = e.id.replace(/^v-/, ''); }
+      else if (file === 'lang') { s = document.documentElement.dataset.sec || 'home'; }   // 매체언어: 공부 단원 · q-단원(연습) · mock
+      else { e = document.querySelector('section.view.cur:not([hidden])') || document.querySelector('section.view:not([hidden])'); if (e) s = e.id.replace(/^v-/, ''); }   // 미적분학Ⅱ 문세현T 는 한 쪽에 노트 여러 개: 지금 보는 노트(.cur)
     } catch (x) {}
     s = String(s || 'home').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 24);
     return /^[a-z0-9]/.test(s) ? s : 'home';
