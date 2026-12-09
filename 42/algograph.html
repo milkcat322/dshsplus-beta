@@ -83,6 +83,29 @@ table.t{border-collapse:collapse;font-size:13px;margin:4px 0 8px;max-width:100%}
 table.t th,table.t td{border:1px solid var(--line);padding:3px 8px;text-align:center}
 table.t th{background:var(--soft);font-weight:600;color:var(--muted)}
 table.t td.hi{background:var(--acc-bg);color:var(--acc);font-weight:700}
+/* Union-Find: unite · rnk */
+.ufr-h{margin-top:26px}
+#p-ufr svg.g .n text.sub,.ufcmp svg.g .n text.sub{transform:translate(20px,-44px);text-anchor:start;font-weight:700;fill:var(--acc)}   /* rnk: 노드 오른쪽 위 (아래에 두면 간선과 겹침) */
+table.ufl td{text-align:left;vertical-align:top}
+table.ufl td:first-child{white-space:nowrap}
+/* MST '코드로 이해하기': 코드 덩어리 | 뜻 */
+table.mcr{width:100%}
+table.mcr td{text-align:left;vertical-align:top}
+table.mcr td:first-child{width:1%}
+table.mcr pre{margin:0;font:12.5px/1.5 "JetBrains Mono","D2Coding",Menlo,Consolas,monospace;white-space:pre}
+table.mcr td:last-child{font-size:13.5px;line-height:1.6;min-width:220px}
+table.mcr tr.sec td{background:var(--soft);font-weight:700;color:var(--muted);font-size:12.5px}
+.no3{display:inline-block;min-width:20px;padding:0 6px;margin-right:4px;border-radius:999px;background:var(--acc-bg);color:var(--acc);font-weight:700;font-size:12px;text-align:center}
+table.mcmp td{text-align:left;vertical-align:top;font-size:13.5px}
+table.mcmp td:first-child{font-weight:700;color:var(--muted);white-space:nowrap}
+.ufcmp-q{margin:0 0 8px;font-size:13.5px;color:var(--muted)}
+.ufcmp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.ufcmp figure{margin:0}
+.ufcmp svg.g{max-width:240px;margin:0 auto}
+.ufcmp figcaption{margin-top:6px;font-size:13px;text-align:center}
+.ufcmp figcaption.ok{color:var(--ok)}
+.ufcmp figcaption.no{color:var(--bad, #d9534f)}
+@media(max-width:520px){.ufcmp{grid-template-columns:1fr}}
 table.t td.ok{background:var(--ok-bg);color:var(--ok);font-weight:700}
 table.t td.bad{background:var(--bad-bg);color:var(--bad)}
 table.t td.dim{color:var(--muted)}
@@ -103,6 +126,9 @@ table.t td.dim{color:var(--muted)}
 @media(max-width:640px){.io .iog{grid-template-columns:1fr}}
 .io pre{margin:2px 0 0;max-height:220px;overflow:auto;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12.5px/1.5 "JetBrains Mono",Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
 .io pre.none{color:var(--muted);font-style:italic}
+/* MST '코드로 이해하기' 위의 원본 코드 (build-algo.mjs 가 src 표시 사이를 채움) */
+.io.srcc{margin:0 0 12px}
+.io.srcc pre{max-height:none;white-space:pre;word-break:normal;overflow-x:auto;margin-top:8px}
 .out{font-family:"JetBrains Mono",Menlo,Consolas,monospace;font-size:15px;letter-spacing:2px;padding:6px 10px;border-radius:8px;background:var(--soft);min-height:34px}
 .el{list-style:none;margin:4px 0;padding:0;font-size:13px}
 .el li{padding:2px 8px;border-radius:6px;display:flex;gap:8px}
@@ -233,8 +259,43 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
     </ul></div>
   </div>
   <div class="player" id="p-uf"></div>
+
+  <!-- 크루스칼 코드의 find · unite · rnk (MST 칸 '코드로 이해하기' · algo-problems.mjs 의 mst-kruskal 과 같은 코드) -->
+  <h2 class="ufr-h">크루스칼 코드의 <code>unite</code> · <code>rnk</code> 이해하기</h2>
+  <div class="grid2">
+    <div class="card"><h3><code>rnk</code> 는 뭐예요?</h3><ul>
+      <li><code>rnk[x]</code> = x 가 <b>루트</b>인 트리의 <b>높이</b>(루트에서 가장 아래 노드까지 몇 칸 내려가는지)를 적어 둔 값</li>
+      <li>처음엔 모두 <b>0</b> — 점 하나짜리 트리라 높이 0 (<code>rnk(n + 1, 0)</code>)</li>
+      <li><b>루트의 rnk 만</b> 봐요 — 다른 루트 밑에 붙은 노드의 rnk 는 다시 쓰지 않아요 (아래 그림에서 루트 밑에만 <code>r=…</code> 표시)</li>
+      <li>find 의 경로 압축으로 트리가 실제로 낮아져도 rnk 는 안 줄여요 → 정확한 높이가 아니라 <b>높이의 상한</b>이라서 이름이 height 가 아니라 rank</li>
+      <li>쓰는 까닭: 트리가 낮을수록 find 가 루트까지 빨리 올라가요</li>
+    </ul></div>
+    <div class="card"><h3><code>unite(a, b)</code> 한 줄씩</h3>
+      <div class="tw"><table class="t ufl">
+        <tr><th>코드</th><th>뜻</th></tr>
+        <tr><td><code>a = find(a);</code><br><code>b = find(b);</code></td><td>a, b 를 <b>각자의 루트</b>로 바꿔요 — 합치는 건 정점이 아니라 <b>루트끼리</b></td></tr>
+        <tr><td><code>if (a == b) return false;</code></td><td>루트가 같음 = 이미 같은 집합 → 이 간선을 넣으면 <b>사이클</b> → 크루스칼은 이 간선을 버림</td></tr>
+        <tr><td><code>if (rnk[a] &lt; rnk[b])</code><br><code>&nbsp;&nbsp;swap(a, b);</code></td><td>a 가 <b>더 높은(같거나)</b> 트리의 루트가 되게 바꿔 둠</td></tr>
+        <tr><td><code>parent[b] = a;</code></td><td><b>낮은 트리(b)</b> 를 <b>높은 트리(a)</b> 밑에 붙임</td></tr>
+        <tr><td><code>if (rnk[a] == rnk[b])</code><br><code>&nbsp;&nbsp;rnk[a]++;</code></td><td>높이가 <b>같았을 때만</b> 붙인 뒤 한 층 높아짐 (다르면 높이 그대로)</td></tr>
+        <tr><td><code>return true;</code></td><td>합쳤음 → 크루스칼은 이 간선을 고름</td></tr>
+      </table></div>
+    </div>
+  </div>
+  <div class="card ufcmp-card"><h3>왜 낮은 트리를 높은 트리 밑에 붙일까?</h3>
+    <p class="ufcmp-q">높이 2 인 트리(루트 1, <code>rnk[1] = 2</code>)와 점 하나(4, <code>rnk[4] = 0</code>)를 합칠 때</p>
+    <div class="ufcmp">
+      <figure><svg class="g" id="ufc-good"></svg><figcaption class="ok">✓ 높은 쪽(1) 밑에 낮은 쪽(4) → 높이 <b>2 그대로</b></figcaption></figure>
+      <figure><svg class="g" id="ufc-bad"></svg><figcaption class="no">✕ 낮은 쪽(4) 밑에 높은 쪽(1) → 높이 <b>3</b> 으로 늘어남</figcaption></figure>
+    </div>
+    <ul>
+      <li>그래서 <code>rnk[a] &lt; rnk[b]</code> 면 <code>swap</code> 해서 a 를 높은 쪽으로 만든 뒤, 늘 <code>parent[b] = a</code> 로 붙여요</li>
+      <li>높이가 같으면(둘 다 k) 어느 쪽을 붙여도 한 층 늘어나 k+1 → <code>rnk[a]++</code></li>
+    </ul>
+  </div>
+  <div class="player" id="p-ufr"></div>
   <div class="card exam"><h3>시험 범위</h3><ul>
-    <li>Union-Find 만 따로 구현하는 문제는 안 나와요 — <b>크루스칼 코드 안의</b> <code>find</code> · <code>unite</code> 로 나와요</li>
+    <li>Union-Find 코드는 안 나와요 (크루스칼 코드도 안 나옴, 2026-12-09) — 크루스칼이 <b>사이클을 판별하는 원리</b>로 알아 두기 (MST 칸 '코드로 이해하기' 의 <code>unite</code>)</li>
   </ul></div>
 </section>
 
@@ -257,10 +318,231 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
   </div>
   <div class="player" id="p-mst"></div>
   <div class="card exam"><h3>시험 포인트</h3><ul>
-    <li>MST 문제는 <b>네트워크 연결</b> — 코드는 <b>크루스칼만</b> 외우기 (특히 Union-Find 부분 <code>find</code> · <code>unite</code>) · 코드 빈칸 칸의 '크루스칼'</li>
-    <li>프림은 <b>구현만 안 나와요</b> — 원리(간선을 고르는 순서)는 알아 두기</li>
+    <li>MST 문제는 <b>네트워크 연결</b> — 크루스칼 · 프림 <b>코드는 둘 다 안 나와요</b> (2026-12-09) → 원리 · 예제로 나옴</li>
     <li>시험 문제 예: ① MST weight 합 = <b>31</b> ② 간선 순서 — 고른 간선에 ①②③… 쓰기 ③ reject 된 간선 — <b>(A,D) 하나뿐</b> (주의: 6개를 고르면 끝나서 그 뒤 간선은 보지 않음) ④ MST 에 해당하는 선만 그리기</li>
+    <li>아래 '코드로 이해하기' 로 두 방법이 <b>왜 그 순서로 고르는지</b>를 코드와 이어서 보기</li>
   </ul></div>
+
+  <!-- 코드는 시험에 안 나오지만(2026-12-09) 원리를 코드와 이어 보도록: 프린트 크루스칼 · 프림 코드 (scripts/algo-problems.mjs 의 mst-kruskal · mst-prim 과 같은 코드) -->
+  <h2 class="ufr-h">코드로 이해하기 — 크루스칼</h2>
+  <details class="io srcc" open><summary>프린트 원본 코드 (전체)</summary><!--src mst-kruskal--><pre>#include &lt;iostream&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+using namespace std;
+
+struct Edge {
+    int u, v;
+    long long w;
+    bool operator&lt;(const Edge&amp; other) const { return w &lt; other.w; }
+};
+
+// ---------------- 유니온 파인드 ----------------
+struct UnionFind {
+    vector&lt;int&gt; parent; // parent[x]: x의 부모. 루트는 자기 자신
+    vector&lt;int&gt; rnk;    // 트리 높이의 상한(랭크)
+
+    explicit UnionFind(int n) : parent(n + 1), rnk(n + 1, 0) {
+        iota(parent.begin(), parent.end(), 0); // parent[i] = i
+    }
+
+    // 경로 압축: 루트를 찾으면서 거쳐 간 노드를 모두 루트에 직접 연결
+    int find(int x) {
+        if (parent[x] != x) parent[x] = find(parent[x]);
+        return parent[x];
+    }
+
+    // 랭크 기준 합치기. 이미 같은 집합이면 false(사이클), 합쳤으면 true
+    bool unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) return false;
+        if (rnk[a] &lt; rnk[b]) swap(a, b);
+        parent[b] = a;
+        if (rnk[a] == rnk[b]) rnk[a]++;
+        return true;
+    }
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int V, E;
+    cin &gt;&gt; V &gt;&gt; E;
+
+    vector&lt;Edge&gt; edges(E);
+    for (auto&amp; e : edges) cin &gt;&gt; e.u &gt;&gt; e.v &gt;&gt; e.w;
+
+    // 1) 가중치 오름차순 정렬
+    sort(edges.begin(), edges.end());
+
+    // 2) 가벼운 간선부터 보면서, 다른 집합이면 채택
+    UnionFind uf(V);
+    long long total = 0;
+    int picked = 0;
+    for (const Edge&amp; e : edges) {
+        if (uf.unite(e.u, e.v)) {
+            total += e.w;
+            if (++picked == V - 1) break; // 3) V-1개 채택하면 완성
+        }
+    }
+
+    cout &lt;&lt; total &lt;&lt; "\n";
+    return 0;
+}</pre><!--/src--></details>
+  <p class="lead">아래는 이 코드를 덩어리마다 끊어 뜻을 붙인 거예요. <span class="no3">①</span><span class="no3">②</span><span class="no3">③</span> = 크루스칼의 세 단계 (정렬 → 사이클이 아니면 채택 → n−1 개면 끝)</p>
+  <div class="card"><div class="tw"><table class="t mcr">
+        <tr><th>코드</th><th>뜻</th></tr>
+        <tr class="sec"><td colspan="2">간선 · Union-Find 준비</td></tr>
+        <tr><td><pre>struct Edge {
+    int u, v;
+    long long w;
+    bool operator&lt;(const Edge&amp; other) const {
+        return w &lt; other.w;
+    }
+};</pre></td><td>간선 하나 = 두 끝점 <code>u</code>, <code>v</code> + 가중치 <code>w</code><br><code>operator&lt;</code> 를 <b>가중치로</b> 비교하게 정해 둠 → <code>sort</code> 하면 <b>가벼운 간선부터</b> 줄 섬</td></tr>
+        <tr><td><pre>struct UnionFind {
+    vector&lt;int&gt; parent;
+    vector&lt;int&gt; rnk;
+    explicit UnionFind(int n) : parent(n + 1), rnk(n + 1, 0) {
+        iota(parent.begin(), parent.end(), 0);
+    }</pre></td><td><code>parent[i] = i</code> (<code>iota</code> = 0, 1, 2, … 로 채움) → 처음엔 정점마다 <b>혼자인 집합</b><br>= 간선을 하나도 안 고른 상태 (조각 n 개)</td></tr>
+        <tr><td><pre>    int find(int x) {
+        if (parent[x] != x)
+            parent[x] = find(parent[x]);
+        return parent[x];
+    }</pre></td><td>x 가 속한 조각의 <b>루트</b>(대표)를 찾음 · 올라가며 지나간 정점을 루트에 바로 붙임 (경로 압축)</td></tr>
+        <tr><td><pre>    bool unite(int a, int b) {
+        a = find(a);
+        b = find(b);
+        if (a == b) return false;
+        if (rnk[a] &lt; rnk[b]) swap(a, b);
+        parent[b] = a;
+        if (rnk[a] == rnk[b]) rnk[a]++;
+        return true;
+    }
+};</pre></td><td>두 끝점의 루트가 <b>같으면</b> = 이미 한 조각으로 이어져 있음 → 이 간선을 넣으면 <b>사이클</b> → <code>false</code><br>다르면 두 조각을 하나로 합치고 <code>true</code><br>→ <code>unite</code> 하나가 <b>사이클 검사 + 합치기</b>를 함께 함 (<code>rnk</code> 는 Union-Find 칸)</td></tr>
+        <tr class="sec"><td colspan="2">main — 크루스칼 ①②③</td></tr>
+        <tr><td><pre>int V, E;
+cin &gt;&gt; V &gt;&gt; E;
+vector&lt;Edge&gt; edges(E);
+for (auto&amp; e : edges)
+    cin &gt;&gt; e.u &gt;&gt; e.v &gt;&gt; e.w;</pre></td><td>간선을 <b>목록 하나</b>에 모두 받음 (인접 리스트가 필요 없음 — 정점이 아니라 간선을 보니까)</td></tr>
+        <tr><td><pre>sort(edges.begin(), edges.end());</pre></td><td><span class="no3">①</span> 간선을 <b>가중치 오름차순</b>으로 정렬 (위 <code>operator&lt;</code> 덕분)</td></tr>
+        <tr><td><pre>UnionFind uf(V);
+long long total = 0;
+int picked = 0;</pre></td><td><code>total</code> = 고른 간선 가중치 합 · <code>picked</code> = 고른 간선 수</td></tr>
+        <tr><td><pre>for (const Edge&amp; e : edges) {
+    if (uf.unite(e.u, e.v)) {</pre></td><td><span class="no3">②</span> 가벼운 간선부터 보며, 두 끝점이 <b>다른 조각</b>이면(사이클이 안 생기면) <b>채택</b><br>같은 조각이면 <code>unite</code> 가 <code>false</code> → 그냥 지나감 = <b>reject</b></td></tr>
+        <tr><td><pre>        total += e.w;
+        if (++picked == V - 1) break;
+    }
+}</pre></td><td><span class="no3">③</span> 채택한 간선 가중치를 더하고, <b>V−1 개</b>가 되면 바로 끝<br>→ 그 뒤 간선은 <b>보지도 않음</b> (예제에서 reject 가 (A,D) 하나뿐인 까닭)</td></tr>
+        <tr><td><pre>cout &lt;&lt; total &lt;&lt; "\n";</pre></td><td>MST 가중치 합 (예제 A~G → <b>31</b>)</td></tr>
+      </table></div></div>
+
+  <h2 class="ufr-h">코드로 이해하기 — 프림</h2>
+  <details class="io srcc" open><summary>프린트 원본 코드 (전체)</summary><!--src mst-prim--><pre>#include&lt;iostream&gt;
+#include&lt;vector&gt;
+#include&lt;queue&gt;
+using namespace std;
+// 최대 정점의 수
+#define MAX 10001
+// 그래프 방문표시 배열
+bool check[MAX] = {false,};
+// 그래프의 인접 리스트(연결된 정점 번호, 간선 가중치)쌍
+vector&lt;pair&lt;int,int&gt;&gt; mArr[MAX];
+
+void prim(){
+    check[1] = true; //1번부터 시작
+
+    // 우선순위 큐
+    priority_queue&lt;pair&lt;int,int&gt;&gt; q;
+    for(auto p: mArr[1]){
+        q.push(make_pair(-p.second, p.first));
+    }
+    //MST 최소의 합 저장 변수
+    int answer = 0;
+
+    while(!q.empty()){
+        pair&lt;int,int&gt; p = q.top();
+        q.pop();
+        //끝점이 방문된 점이 있지 않은 경우
+        if(!check[p.second]){
+            //방문표시
+            check[p.second] = true;
+            //최소값의 합 덧셈
+            answer+= -p.first;
+
+            int x = p.second;
+            for(pair&lt;int,int&gt; p : mArr[x]){
+                q.push(make_pair(-p.second, p.first));
+            }
+        }
+    }
+    cout&lt;&lt;answer&lt;&lt;'\n';
+}
+
+int main(){
+    int n=0, m=0;
+    cin&gt;&gt;n&gt;&gt;m;
+    for(int i=1; i&lt;=m; i++){
+        int a=0, b=0, c=0;
+        cin&gt;&gt;a&gt;&gt;b&gt;&gt;c;
+        mArr[a].push_back(make_pair(b,c));
+        mArr[b].push_back(make_pair(a,c));
+    }
+    prim();
+    return 0;
+}</pre><!--/src--></details>
+  <p class="lead"><span class="no3">①</span><span class="no3">②</span><span class="no3">③</span> = 프림의 세 단계 (시작 정점 → 맞닿은 간선 중 가장 가벼운 것 → 새 정점의 간선을 큐에, 큐가 빌 때까지)</p>
+  <div class="card"><div class="tw"><table class="t mcr">
+        <tr><th>코드</th><th>뜻</th></tr>
+        <tr class="sec"><td colspan="2">그래프 준비</td></tr>
+        <tr><td><pre>bool check[MAX] = {false,};</pre></td><td><code>check[x]</code> = 정점 x 가 이미 <b>트리에 들어갔는지</b></td></tr>
+        <tr><td><pre>vector&lt;pair&lt;int,int&gt;&gt; mArr[MAX];</pre></td><td>인접 리스트: <code>mArr[a]</code> 에 <code>(b, c)</code> = a 와 b 를 잇는 가중치 c 의 간선<br>(크루스칼과 달리 <b>정점에서 나가는 간선</b>을 봐야 해서)</td></tr>
+        <tr><td><pre>for(int i=1; i&lt;=m; i++){
+    int a=0, b=0, c=0;
+    cin&gt;&gt;a&gt;&gt;b&gt;&gt;c;
+    mArr[a].push_back(make_pair(b,c));
+    mArr[b].push_back(make_pair(a,c));
+}</pre></td><td><b>무방향</b>이라 a 쪽 · b 쪽 <b>양쪽에</b> 넣음</td></tr>
+        <tr class="sec"><td colspan="2">prim() — 시작 정점에서 트리를 키움</td></tr>
+        <tr><td><pre>check[1] = true;</pre></td><td><span class="no3">①</span> <b>1번 정점에서 시작</b> (예제의 A) — 어느 정점에서 시작해도 합은 같음</td></tr>
+        <tr><td><pre>priority_queue&lt;pair&lt;int,int&gt;&gt; q;</pre></td><td><code>priority_queue</code> 는 <b>큰 값이 먼저</b> 나옴 → 가중치에 <b>−</b> 를 붙여 넣으면 <b>가장 가벼운 간선</b>이 먼저 나옴<br>pair = <code>(−가중치, 도착 정점)</code> — first 로 먼저 비교하니까 가중치를 앞에</td></tr>
+        <tr><td><pre>for(auto p: mArr[1]){
+    q.push(make_pair(-p.second, p.first));
+}</pre></td><td>1번의 간선을 모두 큐에 · 순서 주의: <code>mArr</code> 는 <code>(정점, 가중치)</code> → 큐에는 <code>(−가중치, 정점)</code> 로 <b>뒤집어서</b></td></tr>
+        <tr><td><pre>int answer = 0;</pre></td><td>MST 가중치 합</td></tr>
+        <tr><td><pre>while(!q.empty()){
+    pair&lt;int,int&gt; p = q.top();
+    q.pop();</pre></td><td><span class="no3">②</span> 큐에서 <b>트리에 맞닿은 간선 중 가장 가벼운 것</b>을 꺼냄</td></tr>
+        <tr><td><pre>    if(!check[p.second]){</pre></td><td>그 간선의 끝점이 <b>아직 트리 밖</b>일 때만 씀<br>이미 트리 안이면(양 끝이 다 트리) 넣으면 <b>사이클</b> → 그냥 버림 (예전에 넣어 둔 간선이 큐에 남아 있어서 여기서 거름)</td></tr>
+        <tr><td><pre>        check[p.second] = true;
+        answer+= -p.first;</pre></td><td>끝점을 트리에 넣고, <b>−</b> 를 다시 붙여 원래 가중치를 더함</td></tr>
+        <tr><td><pre>        int x = p.second;
+        for(pair&lt;int,int&gt; p : mArr[x]){
+            q.push(make_pair(-p.second, p.first));
+        }
+    }
+}</pre></td><td><span class="no3">③</span> 새로 들어온 정점 x 의 간선을 큐에 넣음 → 다음 번엔 <b>더 커진 트리</b>에 맞닿은 간선 중에서 고름</td></tr>
+        <tr><td><pre>cout&lt;&lt;answer&lt;&lt;'\n';</pre></td><td>큐가 <b>비면</b> 끝 (간선 수를 세지 않음) · 예제 → <b>31</b></td></tr>
+      </table></div></div>
+
+  <div class="card"><h3>코드로 본 두 방법의 차이</h3>
+    <div class="tw"><table class="t mcmp">
+      <tr><th></th><th>크루스칼</th><th>프림</th></tr>
+      <tr><td>그래프를 담는 법</td><td>간선 목록 <code>vector&lt;Edge&gt;</code></td><td>인접 리스트 <code>mArr[]</code></td></tr>
+      <tr><td>가장 가벼운 것 찾기</td><td>처음에 <code>sort</code> 한 번</td><td><code>priority_queue</code> 에 <code>−가중치</code></td></tr>
+      <tr><td>고르는 대상</td><td>전체 간선 중 가장 가벼운 간선</td><td><b>지금 트리에 맞닿은</b> 간선 중 가장 가벼운 간선</td></tr>
+      <tr><td>사이클 막기</td><td><code>unite</code> → 루트가 같으면 <code>false</code></td><td><code>check[끝점]</code> 이 이미 <code>true</code> 면 버림</td></tr>
+      <tr><td>중간 모습</td><td>여러 조각(숲)이 점점 합쳐짐</td><td>늘 <b>한 덩어리</b> 트리가 커짐</td></tr>
+      <tr><td>끝나는 때</td><td>고른 간선이 <code>V − 1</code> 개</td><td>큐가 빔</td></tr>
+      <tr><td>시작 정점</td><td>필요 없음</td><td>필요 (<code>check[1] = true</code>)</td></tr>
+      <tr><td>예제 합</td><td>31</td><td>31 (MST 는 같음 · 고르는 순서만 다름)</td></tr>
+    </table></div>
+  </div>
 </section>
 
 <!-- ───────── 위상정렬 ───────── -->
@@ -344,7 +626,7 @@ html[data-vw=code] .vbox .flowb,.vbox:not(.hasflow) .flowb{display:none}
   <div class="card exam"><h3>프린트에서 짚은 것</h3><ul>
     <li><b>작업(위상정렬)</b> 은 시험에 낸다고 하심 → 코드 빈칸의 '작업' 을 꼭 풀어 보기</li>
     <li>시험은 네 문제: <b>MST</b>(네트워크 연결 · 크루스칼) · <b>DAG</b>(작업) · <b>최단거리</b>(최소비용 · 타임머신 · 웜홀) · <b>백트래킹</b>(N과 M (1) · N-Queen)</li>
-    <li>크루스칼 코드는 외우기 (Union-Find 부분 <code>find</code> · <code>unite</code>) · 프림은 구현만 안 나옴</li>
+    <li>MST 는 크루스칼 · 프림 <b>코드가 안 나와요</b> — 원리 · 예제(합 31 · 간선 순서 · reject · 그리기)로 나옴</li>
     <li>안 나오는 것: 최소비용 구하기 2 · N과 M (2)~(4) · 줄 세우기 · 문제집</li>
   </ul></div>
 </section>
@@ -604,6 +886,20 @@ const FLOWG = [
       ...ord.map((k, i) => [T[k][0], 0, 2 + i, 'p', T[k][1], T[k][2]])],
       e: [['s', 'nil'], ['nil', 'ret', '예'], ['nil', ord[0], '아니오'], [ord[0], ord[1]], [ord[1], ord[2]]] };
   }),
+  { sig: 'int find(int x) {', n: [
+    ['g0', 0, 0, 's', '루트 찾기 (x)', []],
+    ['g1', 0, 1, 'p', 'x 가 루트가 아니면 부모의 루트를 찾아 x 를 루트에 바로 붙이기 (경로 압축)', ['g1']],
+    ['g2', 0, 2, 'e', '루트 돌려주기', []],
+    ['n0', 1, 0, 's', '두 집합 합치기 (a, b)', []],
+    ['n1', 1, 1, 'p', 'a, b 를 각자의 루트로 바꾸기', ['n1']],
+    ['n2', 1, 2, 'd', '루트가 같나? (이미 같은 집합)', ['n2']],
+    ['nf', 2, 2, 'e', 'false — 사이클이라 버림', []],
+    ['n3', 1, 3, 'p', '높은 트리의 루트가 a 가 되게 (낮으면 swap)', ['n3']],
+    ['n4', 1, 4, 'p', '낮은 트리 b 를 a 밑에 붙이기', ['n4']],
+    ['n5', 1, 5, 'd', '높이가 같았나?', ['n5']],
+    ['n6', 2, 5, 'p', 'a 의 rnk 한 칸 올리기', ['n5']],
+    ['nt', 1, 6, 'e', 'true — 합침', ['n6']],
+  ], e: [['g0', 'g1'], ['g1', 'g2'], ['n0', 'n1'], ['n1', 'n2'], ['n2', 'nf', '예'], ['n2', 'n3', '아니오'], ['n3', 'n4'], ['n4', 'n5'], ['n5', 'n6', '예'], ['n5', 'nt', '아니오'], ['n6', 'nt', '', 'R', 16]] },
   { sig: 'sort(edges.begin()', n: [
     ['k0', 0, 0, 's', '간선을 가중치 작은 순으로 줄 세우기', ['k0']],
     ['k1', 0, 1, 'p', '다음 간선 보기', ['k1']],
@@ -834,6 +1130,101 @@ bool isUnion(int x,int y){
   MINI.push({ key: 'uf', render: p.render, frames: S[0] });
 }
 
+// ═════════ Union-Find: 크루스칼 코드의 unite · rnk ═════════
+// 코드 빈칸 '크루스칼' 의 struct UnionFind 와 같은 코드. 루트 밑의 r=… 는 rnk (루트만 표시)
+{
+  // 비교 그림 (같은 트리 두 가지로 붙이기)
+  const cmp = (id, par) => { const svg = $('#' + id); if (svg) drawGraph(svg, forest(par, [1, 2, 3, 4], 240), { sub: Object.fromEntries([1, 2, 3, 4].filter((i) => par[i] === i).map((i) => [i, 'r=' + (id === 'ufc-good' ? 2 : 3)])) }); };
+  cmp('ufc-good', [0, 1, 1, 2, 1]);
+  cmp('ufc-bad', [0, 4, 1, 2, 4]);
+
+  const RK_CODE = `
+int find(int x) {
+    if (parent[x] != x) parent[x] = find(parent[x]); //@g1
+    return parent[x]; //@g1
+}
+bool unite(int a, int b) {
+    a = find(a); //@n1
+    b = find(b); //@n1
+    if (a == b) return false; //@n2
+    if (rnk[a] < rnk[b]) swap(a, b); //@n3
+    parent[b] = a; //@n4
+    if (rnk[a] == rnk[b]) rnk[a]++; //@n5
+    return true; //@n6
+}`;
+  // ops: [[a, b], …] = unite(a, b) 를 부르는 순서 · names: 정점 이름 (없으면 번호) · tail: 끝 메시지
+  function rkFrames(n, ops, names, tail) {
+    const ids = Array.from({ length: n }, (_, k) => k + 1), N = (i) => names ? names[i - 1] : String(i);
+    const par = [0, ...ids], rnk = Array(n + 1).fill(0);
+    let at = -1, va = null, vb = null; const ret = [];
+    const F = [], fr = (hi, msg, ln = []) => F.push({ par: par.slice(), rnk: rnk.slice(), ids, hi, msg, ln, ops, at, va, vb, ret: ret.slice(), N });
+    fr({}, '처음: 모두 자기 자신이 루트 (<code>parent[i] = i</code>) · 모든 <code>rnk</code> 가 0 (점 하나짜리 트리)');
+    const find = (x) => {
+      const path = [x]; while (par[path[path.length - 1]] !== path[path.length - 1]) path.push(par[path[path.length - 1]]);
+      const root = path[path.length - 1], moved = [];
+      for (const v of path) if (v !== root && par[v] !== root) { par[v] = root; moved.push(v); }
+      return { root, path, moved };
+    };
+    for (const [x, y] of ops) {
+      at++; va = x; vb = y;
+      fr({ [x]: 'seen', [y]: 'seen' }, `<code>unite(${N(x)}, ${N(y)})</code> — ${N(x)} 와 ${N(y)} 를 같은 집합으로 합치려 해요`);
+      const fa = find(x), fb = find(y), a = fa.root, b = fb.root;
+      va = a; vb = b;
+      const pth = (f, v) => f.path.length > 1 ? `${f.path.map(N).join(' → ')} 따라 올라가 ` : `${N(v)} 가 바로 루트라 `;
+      const mv = [...fa.moved, ...fb.moved];
+      fr({ [x]: 'seen', [y]: 'seen', [a]: 'cur', [b]: 'cur' },
+        `<code>a = find(${N(x)})</code>: ${pth(fa, x)}<b>${N(a)}</b> · <code>b = find(${N(y)})</code>: ${pth(fb, y)}<b>${N(b)}</b> → 이제 a, b 는 <b>루트</b>`
+        + (mv.length ? ` (find 가 지나간 ${mv.map(N).join(', ')} 를 루트에 바로 붙였어요 — 경로 압축)` : ''), ['g1', 'n1']);
+      if (a === b) {
+        ret.push(false);
+        fr({ [a]: 'bad' }, `루트가 둘 다 <b>${N(a)}</b> → 이미 같은 집합 → <code>return false</code> (크루스칼: 넣으면 사이클이라 이 간선은 버림)`, ['n2']);
+        continue;
+      }
+      fr({ [a]: 'cur', [b]: 'cur' }, `루트가 다름 (${N(a)} ≠ ${N(b)}) → 다른 집합이라 합쳐요`, ['n2']);
+      let A = a, B = b;
+      if (rnk[A] < rnk[B]) {
+        [A, B] = [B, A]; va = A; vb = B;
+        fr({ [A]: 'done', [B]: 'cur' }, `<code>rnk[${N(a)}] = ${rnk[a]}</code> &lt; <code>rnk[${N(b)}] = ${rnk[b]}</code> → <code>swap</code>: 이제 <b>a = ${N(A)}</b> (높은 쪽) · b = ${N(B)} (낮은 쪽)`, ['n3']);
+      } else {
+        fr({ [A]: 'done', [B]: 'cur' }, `<code>rnk[${N(A)}] = ${rnk[A]}</code> ${rnk[A] === rnk[B] ? '=' : '&gt;'} <code>rnk[${N(B)}] = ${rnk[B]}</code> → swap 안 함 (a = ${N(A)} 가 ${rnk[A] === rnk[B] ? '같은 높이' : '이미 높은 쪽'})`, ['n3']);
+      }
+      par[B] = A;
+      fr({ [A]: 'done', [B]: 'seen' }, `<code>parent[${N(B)}] = ${N(A)}</code> → ${N(B)} 트리를 ${N(A)} 밑에 붙였어요`, ['n4']);
+      if (rnk[A] === rnk[B]) {
+        rnk[A]++;
+        fr({ [A]: 'done' }, `높이가 같았어요 (둘 다 ${rnk[A] - 1}) → 한 층 높아짐: <code>rnk[${N(A)}]++</code> → <b>${rnk[A]}</b> · <code>return true</code>`, ['n5', 'n6']);
+      } else {
+        fr({ [A]: 'done' }, `높이가 달랐어요 (${rnk[A]} &gt; ${rnk[B]}) → 낮은 트리가 밑에 들어가서 높이 그대로 · <code>rnk[${N(A)}] = ${rnk[A]}</code> · <code>return true</code>`, ['n6']);
+      }
+      ret.push(true);
+    }
+    at = ops.length; va = vb = null;
+    fr({}, tail || '모두 실행했어요');
+    return F;
+  }
+  const p = makePlayer($('#p-ufr'), 'unite · rnk 따라가기 (크루스칼 코드)', (f) => {
+    const G = forest(f.par, f.ids);
+    G.nodes.forEach((nd) => { nd.label = f.N(nd.id); });
+    const sub = Object.fromEntries(f.ids.filter((i) => f.par[i] === i).map((i) => [i, 'r=' + f.rnk[i]]));
+    const row = (lab, v, cls) => `<tr><th>${lab}</th>${f.ids.map((i) => `<td class="${cls(i)}">${v(i)}</td>`).join('')}</tr>`;
+    return { code: RK_CODE, G, fr: { n: f.hi, sub }, msg: f.msg,
+      panel: `<div class="lab">부르는 순서 (크루스칼이 고르는 간선 순)</div><ul class="el mono">${f.ops.map(([x, y], k) =>
+          `<li class="${k === f.at ? 'hi' : k < f.at ? 'ok' : ''}">unite(${f.N(x)}, ${f.N(y)})${k < f.ret.length ? ` → ${f.ret[k] ? 'true' : '<b>false</b>'}` : ''}</li>`).join('')}</ul>`
+        + (f.va !== null ? `<div class="lab">지금 변수</div><div class="mono" style="font-size:13px;margin-bottom:6px">a = ${f.N(f.va)} · b = ${f.N(f.vb)}</div>` : '')
+        + `<div class="lab">배열 (rnk 는 루트 것만 의미 있음 · 흐린 칸은 안 씀)</div><div class="tw"><table class="t"><tr><th>i</th>${f.ids.map((i) => `<th>${f.N(i)}</th>`).join('')}</tr>`
+        + row('parent', (i) => f.N(f.par[i]), (i) => f.par[i] !== i ? 'hi' : 'dim')
+        + row('rnk', (i) => f.rnk[i], (i) => f.par[i] === i ? (f.rnk[i] ? 'hi' : '') : 'dim') + `</table></div>` };
+  });
+  const MST_NM = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];   // MST 칸의 프린트 그래프 (A~G = 1~7), 가중치 오름차순
+  const S = [
+    () => rkFrames(4, [[1, 2], [3, 4], [1, 3], [2, 4]], null, '같은 높이끼리 합칠 때만 rnk 가 1 늘어요 · 마지막 unite(2, 4) 는 이미 같은 집합이라 false · find 가 4 를 1 에 바로 붙여 실제 높이는 1 이지만 <code>rnk[1]</code> 은 2 그대로 (rnk = 높이의 상한)'),
+    () => rkFrames(5, [[1, 2], [3, 1], [4, 5], [5, 3]], null, 'unite(3, 1) 은 swap 해서 3 을 1 밑에 · unite(5, 3) 은 5, 3 이 아니라 루트 4, 1 끼리 합쳤어요'),
+    () => rkFrames(7, [[5, 7], [1, 2], [5, 6], [2, 4], [1, 4], [3, 6], [4, 5]], MST_NM, 'MST 칸의 크루스칼과 같은 순서 — false 인 (A, D) 만 버려지고 간선 6 개를 골랐어요'),
+  ];
+  scenBtns(p, ['같은 높이 → rnk +1', '높이가 다르면 swap', 'MST 예제 (A~G)'], (k) => p.set(S[k]()));
+  p.set(S[0]());
+}
+
 // ═════════ MST ═════════
 {
   // 프린트 크루스칼 · 프림 예시 그래프
@@ -879,7 +1270,11 @@ bool isUnion(int x,int y){
   const COMP = ['cur', 'seen', 'done', 'bad'];
   const p = makePlayer($('#p-mst'), '최소 신장 트리 (프린트 그래프)', (f) => {
     const MST_CODE = f.list ? `
-bool unite(int a, int b) {   // struct UnionFind
+int find(int x) {            // struct UnionFind
+    if (parent[x] != x) parent[x] = find(parent[x]); //@k2
+    return parent[x]; //@k2
+}
+bool unite(int a, int b) {
     a = find(a); //@k2
     b = find(b); //@k2
     if (a == b) return false; //@k3
@@ -1350,7 +1745,7 @@ void nqueen(int row) {
 // ───────── 입출력 예시 ─────────
 // 아래 IO_EX 줄은 node scripts/build-algo.mjs 가 '코드 빈칸' 문제의 테스트(정답 코드를 실제로 돌린 출력)로 채웁니다. 손으로 고치지 않습니다.
 // 이 페이지의 코드는 핵심만 잘라 둔 것이라, 같은 코드를 넣은 전체 프로그램(그 문제)을 돌린 입출력을 보여 줍니다.
-const IO_EX = {"mst":[{"title":"크루스칼 (Kruskal)","tests":[{"in":"6 9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]}],"topo":[{"title":"작업 (위상정렬) ★시험에 낸다고 하심","tests":[{"in":"7\n5 0\n1 1 1\n3 1 2\n6 1 1\n1 2 2 4\n8 2 2 4\n4 3 3 5 6\n","out":"23\n","same":true},{"in":"5\n3 0\n2 0\n4 1 1\n1 2 1 2\n5 2 3 4\n","out":"12\n"}]}],"dij":[{"title":"최소비용 구하기 (다익스트라)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n"}]}],"bf":[{"title":"타임머신 (벨만포드)","tests":[{"in":"3 4\n1 2 4\n1 3 3\n2 3 -1\n3 1 -2\n","out":"4\n3\n","same":"타임머신 예제 1"},{"in":"3 4\n1 2 4\n1 3 3\n2 3 -4\n3 1 -2\n","out":"-1\n","same":"예제 2 (음수 사이클)"},{"in":"3 2\n1 2 4\n1 2 3\n","out":"3\n-1\n"}]}],"nm":[{"title":"N과 M (1) (백준 15649)","tests":[{"in":"3 1\n","out":"1 \n2 \n3 \n"},{"in":"4 2\n","out":"1 2 \n1 3 \n1 4 \n2 1 \n2 3 \n2 4 \n3 1 \n3 2 \n3 4 \n4 1 \n4 2 \n4 3 \n","same":true},{"in":"4 4\n","out":"1 2 3 4 \n1 2 4 3 \n1 3 2 4 \n1 3 4 2 \n1 4 2 3 \n1 4 3 2 \n2 1 3 4 \n2 1 4 3 \n2 3 1 4 \n2 3 4 1 \n2 4 1 3 \n2 4 3 1 \n3 1 2 4 \n3 1 4 2 \n3 2 1 4 \n3 2 4 1 \n3 4 1 2 \n3 4 2 1 \n4 1 2 3 \n4 1 3 2 \n4 2 1 3 \n4 2 3 1 \n4 3 1 2 \n4 3 2 1 \n"}]}],"nq":[{"title":"N-Queen (백준 9663)","tests":[{"in":"4\n","out":"2\n","same":true},{"in":"8\n","out":"92\n"},{"in":"6\n","out":"4\n"}]}]};
+const IO_EX = {"mst":[{"title":"크루스칼 (Kruskal)","tests":[{"in":"6 9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]},{"title":"프림 (Prim)","tests":[{"in":"6\n9\n1 2 5\n1 3 4\n2 3 2\n2 4 7\n3 4 6\n3 5 11\n4 5 3\n4 6 8\n5 6 8\n","out":"23\n"},{"in":"7 11\n1 2 3\n1 4 6\n1 3 17\n2 4 5\n2 7 12\n3 5 10\n3 6 8\n4 5 9\n5 6 4\n5 7 2\n6 7 14\n","out":"31\n","same":"A~G = 1~7"}]}],"topo":[{"title":"작업 (위상정렬) ★시험에 낸다고 하심","tests":[{"in":"7\n5 0\n1 1 1\n3 1 2\n6 1 1\n1 2 2 4\n8 2 2 4\n4 3 3 5 6\n","out":"23\n","same":true},{"in":"5\n3 0\n2 0\n4 1 1\n1 2 1 2\n5 2 3 4\n","out":"12\n"}]}],"dij":[{"title":"최소비용 구하기 (다익스트라)","tests":[{"in":"5\n8\n1 2 2\n1 3 3\n1 4 1\n1 5 10\n2 4 2\n3 4 1\n3 5 1\n4 5 3\n1 5\n","out":"4\n","same":true},{"in":"4\n5\n1 2 7\n1 3 2\n3 2 3\n2 4 1\n3 4 9\n1 4\n","out":"6\n"}]}],"bf":[{"title":"타임머신 (벨만포드)","tests":[{"in":"3 4\n1 2 4\n1 3 3\n2 3 -1\n3 1 -2\n","out":"4\n3\n","same":"타임머신 예제 1"},{"in":"3 4\n1 2 4\n1 3 3\n2 3 -4\n3 1 -2\n","out":"-1\n","same":"예제 2 (음수 사이클)"},{"in":"3 2\n1 2 4\n1 2 3\n","out":"3\n-1\n"}]}],"nm":[{"title":"N과 M (1) (백준 15649)","tests":[{"in":"3 1\n","out":"1 \n2 \n3 \n"},{"in":"4 2\n","out":"1 2 \n1 3 \n1 4 \n2 1 \n2 3 \n2 4 \n3 1 \n3 2 \n3 4 \n4 1 \n4 2 \n4 3 \n","same":true},{"in":"4 4\n","out":"1 2 3 4 \n1 2 4 3 \n1 3 2 4 \n1 3 4 2 \n1 4 2 3 \n1 4 3 2 \n2 1 3 4 \n2 1 4 3 \n2 3 1 4 \n2 3 4 1 \n2 4 1 3 \n2 4 3 1 \n3 1 2 4 \n3 1 4 2 \n3 2 1 4 \n3 2 4 1 \n3 4 1 2 \n3 4 2 1 \n4 1 2 3 \n4 1 3 2 \n4 2 1 3 \n4 2 3 1 \n4 3 1 2 \n4 3 2 1 \n"}]}],"nq":[{"title":"N-Queen (백준 9663)","tests":[{"in":"4\n","out":"2\n","same":true},{"in":"8\n","out":"92\n"},{"in":"6\n","out":"4\n"}]}]};
 for (const [key, list] of Object.entries(IO_EX)) {
   const box = (s, none) => s.trim() ? `<pre>${esc(s.replace(/\n$/, ''))}</pre>` : `<pre class="none">${none}</pre>`;
   const n = list.reduce((a, x) => a + x.tests.length, 0);
@@ -1365,7 +1760,7 @@ for (const [key, list] of Object.entries(IO_EX)) {
 {
   // 2026-12-08 기말 범위에 맞춰 힙 · 트리 · DFS·BFS 칸을 뺌 — 예전에 기억된 칸은 가까운 칸으로
   const TABS = [['mst', 'MST'], ['uf', 'Union-Find'], ['topo', '위상정렬'], ['sp', '최단거리', [['dij', '다익스트라'], ['bf', '벨만포드']]], ['bt', '백트래킹', [['nm', 'N과 M'], ['nq', 'N-Queen']]], ['sum', '한눈에']];
-  const SOFT = { uf: '크루스칼 안에서만 나와요 (따로 나오는 문제 아님)', sum: '전체 요약' };   // 시험에 문제로 바로 나오지 않는 칸 → 연하게
+  const SOFT = { uf: '크루스칼의 사이클 판별 원리 (따로 나오는 문제 · 코드 아님)', sum: '전체 요약' };   // 시험에 문제로 바로 나오지 않는 칸 → 연하게
   const VIEWS = TABS.flatMap(([k, , sub]) => (sub ? sub.map((x) => x[0]) : [k]));
   const groupOf = (v) => TABS.find(([k, , sub]) => (sub ? sub.some((x) => x[0] === v) : k === v));
   const last = {};   // 큰 탭마다 마지막에 본 작은 탭
@@ -1396,8 +1791,8 @@ for (const [key, list] of Object.entries(IO_EX)) {
 {
   const META = [
     ['uf', 'uf', 'Union-Find', '거의 O(1)', 'parent[]', ['루트가 같으면 같은 집합', 'Union: 루트끼리 붙임 · Find: 경로 압축']],
-    ['kruskal', 'mst', '크루스칼', 'O(E log E)', '정렬 + Union-Find', ['가벼운 간선부터, 사이클이 안 생기면 채택', '간선 n−1 개면 끝 (예제 합 31)']],
-    ['prim', 'mst', '프림', 'O(n²)', '우선순위 큐 (−가중치)', ['트리에 맞닿은 가장 가벼운 간선으로 정점 추가', '구현은 안 나옴 · 원리만 (예제 합 31)']],
+    ['kruskal', 'mst', '크루스칼', 'O(E log E)', '정렬 + Union-Find', ['가벼운 간선부터, 사이클이 안 생기면 채택', '간선 n−1 개면 끝 (예제 합 31) · 코드는 안 나옴']],
+    ['prim', 'mst', '프림', 'O(n²)', '우선순위 큐 (−가중치)', ['트리에 맞닿은 가장 가벼운 간선으로 정점 추가', '코드는 안 나옴 · 원리만 (예제 합 31)']],
     ['topo', 'topo', '위상정렬 · 작업', 'O(V+E)', '진입 차수 + 큐', ['진입 차수 0 부터 꺼내고 다음 정점 차수 −1', 'd[y] = max(d[y], d[x] + work[y]) · 답 23 (시험!)']],
     ['dij', 'dij', '다익스트라', 'O(n²)', 'dist · check', ['가장 가까운 미확정 정점을 확정하고 이웃 dist 갱신', '간선이 음수면 못 씀 (최소비용 구하기)']],
     ['bf', 'bf', '벨만포드', 'O(VE)', '간선 목록', ['모든 간선 갱신을 n 번', 'n 번째에도 바뀌면 음수 사이클 (타임머신 -1 · 웜홀 YES)']],

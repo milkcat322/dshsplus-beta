@@ -680,6 +680,7 @@ function renderNav() {
     nav.querySelectorAll("[data-page]").forEach((b) => b.onclick = () =>
       (b.dataset.page === "mytt" ? openMyTimetable() : b.dataset.page === "moved" ? openAdminMoved() : openStudy(b.dataset.page)));
     if (sb && !me.is_admin) { autoPush(); loadStatus(); }
+    if (!me.is_admin) setTimeout(learnPrefetch, 8000);   // 듣는 과목의 공부 페이지를 오프라인용으로 받아 둠 (한 시간에 한 번)
   }
   applyAccess();
 }
@@ -691,6 +692,8 @@ let netDown = false;   // 와이파이에 붙어 있어도(navigator.onLine) 서
 function applyAccess(guest = !me) {
   const off = !navigator.onLine || netDown;
   document.body.classList.toggle("offline", off);
+  // 공부하다가 인터넷이 끊겨도 공부 화면은 그대로 (오프라인 화면은 공부 탭 밖의 것만 숨김)
+  if (off && page === "learn" && $("studyView").style.display === "block") document.body.classList.add("offline-learn");
   document.body.classList.toggle("need-login", !off && guest);
   if (!off && guest && !me) logGate("seen");
 }
@@ -1537,34 +1540,89 @@ function openExam() {
 //   wide: 넓은 화면용 노트 → '공부' 제목 아래 한 줄에 'PC · 아이패드 권장'을 띄움 (learnHint)
 //   fill: 높이를 내용에 맞추지 않고 화면 높이의 테두리 틀 안에서 스크롤 (과목 또는 파트에 줌. 지금은 자료구조와 알고리즘 '코드 빈칸' — 목록 · 편집기가 있는 앱이라)
 //   href: '새 창에서 크게 보기'가 page 대신 열 주소 (지금 쓰는 파트 없음)
+//   course: 시간표(SCHOOL_DATA classes)의 과목 이름. 학생에게는 듣는 과목만 보입니다 (learnList, 관리자 계정 · 명단에 없는 학생은 모두)
 // 파트 id 는 기기에 기억되므로(dshs-learn-subject) 바꾸지 않습니다. 새 페이지는 sw.js 의 PAGES 에도 넣습니다.
 const LEARN_SUBJECTS = [
   // 영어(단어장 vocab.html, 파트 atc · crit)는 2026-11-25 에 공부 탭에서 뺐다. vocab.html · learnBookmarks 는 남아 있어 이 줄을 되살리면 다시 보인다.
-  { id: "bio", name: "일반생물학", parts: [
+  { id: "bio", name: "일반생물학", course: "일반생물학", parts: [
     { id: "bio", name: "손희창T", sub: "Ch17 유전자 발현 · Ch18 유전자 발현 조절 핵심 기작 애니메이션", page: "bio.html" },
     { id: "bio2", name: "장은영T", sub: "Ch20 유전체 · Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화 정리 · 직접 해 보기", page: "bio2.html" },
   ] },
-  { id: "calc", name: "미적분학Ⅱ", wide: true, parts: [
+  { id: "calc", name: "미적분학Ⅱ", course: "미적분학2", wide: true, parts: [
     { id: "calc", name: "문세현T", sub: "14단원 · 15단원 · 팽창률 · 증명 정리 노트", page: "calc.html" },
     { id: "calc2", name: "전경아T", sub: "벡터장 미적분학 · 개념의 흐름 노트", page: "calc2.html" },
   ] },
-  { id: "phys", name: "일반물리학Ⅱ", wide: true, parts: [
+  { id: "phys", name: "일반물리학Ⅱ", course: "일반물리2", wide: true, parts: [
     { id: "phys", name: "권진영T", sub: "맥스웰 방정식 · 전자기파 · 빛과 전자의 이중성 노트", page: "phys.html" },
     { id: "phys2", name: "윤석민T", sub: "기하광학 · 파동광학 노트", page: "phys2.html" },
   ] },
   // 자료구조와 알고리즘: 선생님별 정리(박지훈T = algograph · 이가연T = algolee, id 는 그대로) + 두 선생님 코드를 함께 푸는 코드 빈칸
-  { id: "algo", name: "자료구조와 알고리즘", wide: true, parts: [
+  { id: "algo", name: "자료구조와 알고리즘", course: "자료구조와 알고리즘", wide: true, parts: [
     { id: "algograph", name: "박지훈T", sub: "힙 · Union-Find · 트리 · MST · 위상정렬 · 최단거리 · 백트래킹을 프린트 예제로 한 단계씩", page: "algograph.html" },
     { id: "algolee", name: "이가연T", sub: "알고리즘 평가 · 복잡도 · 연산 수 세기 · 표 채우기 · 코드 정리", page: "algolee.html" },
     { id: "algo", name: "코드 빈칸", sub: "두 선생님 기말 코드를 빈칸으로 · 직접 쓰고 컴파일 채점", page: "algo.html", fill: true },
   ] },
   // 매체와 언어생활 탐구: 기말 문법 프린트 1~10쪽 + 수업 녹음 (구성은 중간고사 언어매체 웹을 따름)
-  { id: "lang", name: "매체언어", parts: [
+  { id: "lang", name: "매체언어", course: "매체언어", parts: [
     { id: "lang", name: "문법", sub: "단어의 형성 · 직접 구성 요소 · 단어의 의미 · 문장 성분 — 기말 프린트 1~10쪽", page: "lang.html" },
+  ] },
+  // 일반화학: 학번(학년 x · 반 y · 번호 z)이 숫자로 들어가는 퀴즈의 답 확인 (chem.html). course 는 배열이면 그중 하나라도 들으면 보임
+  { id: "chem", name: "일반화학", course: ["일반화학1", "일반화학2"], parts: [
+    { id: "chem", name: "xyz 퀴즈", sub: "학번으로 x · y · z 를 넣은 Q1~Q20 답 · 풀이 확인 (결합 · 열역학 제1법칙 · 엔트로피)", page: "chem.html" },
   ] },
 ];
 const LEARN_KEY = "dshs-learn-subject";   // 마지막으로 본 파트 id. 과목마다 마지막 파트는 dshs-learn-subject-<과목 id>
-const learnFind = (partId) => { for (const s of LEARN_SUBJECTS) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };
+// 이 학생이 듣는 과목만 (시간표에 수강 과목이 없으면 — 명단에 없는 계정 — 모두 보여 줌)
+// '다른 과목 구경'(learnPeek)을 누르면 이 화면을 여는 동안만 모든 과목을 보여 줍니다 (기기에 기억하지 않음)
+let learnPeek = false;
+const learnMine = () => myClasses.length ? new Set(mySubjects()) : null;   // null = 모두 내 과목으로 봄
+const learnIsMine = (s) => { const m = learnMine(); return !m || [].concat(s.course).some((c) => m.has(c)); };
+const learnHasOther = () => LEARN_SUBJECTS.some((s) => !learnIsMine(s));
+function learnList() {
+  return learnPeek ? LEARN_SUBJECTS : LEARN_SUBJECTS.filter(learnIsMine);
+}
+// 과목 줄 끝의 '다른 과목 구경' / '내 과목만' 버튼
+const learnPeekBtn = () => !learnHasOther() ? ""
+  : `<button class="study-btn learn-peek" data-learn="${learnPeek ? "peek:off" : "peek:on"}">${learnPeek ? "내 과목만" : "👀 다른 과목 구경"}</button>`;
+const learnFind = (partId) => { for (const s of learnList()) { const p = s.parts.find((x) => x.id === partId); if (p) return { s, p }; } return null; };
+// ---------- 오프라인 공부 ----------
+// 서비스 워커(sw.js 의 KEEP · learnPrefetch)가 공부 페이지를 버전이 바뀌어도 남겨 두어, 인터넷이 없을 때도 열립니다.
+// 듣는 과목의 페이지와 그 페이지가 불러오는 파일을 인터넷이 될 때 미리 받아 둡니다 (바뀌지 않았으면 거의 받지 않음).
+// 그림은 페이지 · 스크립트 안에 주소가 적힌 것(bio-img · bio-notes)만 함께 받고, 그 밖의 그림은 한 번 본 것만 남습니다.
+// 새 공부 페이지가 따로 불러오는 파일이 있으면 LEARN_DEPS 에 더합니다.
+const LEARN_DEPS = {
+  "bio.html": ["bio-book.js", "bio-cc.js"], "bio2.html": ["bio-book.js", "bio-notes-jang.js"],
+  "calc.html": ["calc-fonts.css"], "calc2.html": ["calc-fonts.css"], "phys.html": ["calc-fonts.css"], "phys2.html": ["calc-fonts.css"],
+};
+const LEARN_PREFETCH_KEY = "dshs-learn-prefetch";   // { at, sig } — 마지막으로 받아 둔 때와 과목
+function learnPrefetch() {
+  const ctl = navigator.serviceWorker?.controller, conn = navigator.connection;
+  if (DEMO || !me || me.is_admin || !ctl || !navigator.onLine || netDown) return;
+  if (conn && (conn.saveData || conn.type === "cellular")) return;   // 데이터 절약 · 모바일 데이터(안드로이드만 알 수 있음)에서는 받지 않음
+  const files = new Set(["learn-track.js"]);
+  for (const s of LEARN_SUBJECTS.filter(learnIsMine)) for (const p of s.parts) {
+    const pg = p.page || "vocab.html";
+    files.add(pg); (LEARN_DEPS[pg] || []).forEach((f) => files.add(f));
+  }
+  const sig = [...files].sort().join(",");
+  let last = {};
+  try { last = JSON.parse(localStorage.getItem(LEARN_PREFETCH_KEY) || "{}"); } catch {}
+  if (last.sig === sig && Date.now() - (last.at || 0) < 3600 * 1000) return;
+  try { localStorage.setItem(LEARN_PREFETCH_KEY, JSON.stringify({ at: Date.now(), sig })); } catch {}
+  ctl.postMessage({ type: "learn-prefetch", files: [...files] });
+}
+// 인터넷이 없을 때 이 기기에 없는 공부 페이지를 열면, 빈 오류 화면 대신 안내를 띄웁니다
+function learnOfflineCheck(p) {
+  const frame = $("learnFrame"), msg = $("learnOffMsg");
+  if (msg) msg.remove();
+  if (frame) frame.style.display = "";
+  if (!frame || !document.body.classList.contains("offline") || !window.caches) return;
+  caches.match(p.page || "vocab.html").then((hit) => {
+    if (hit || learnFind(learnSubject())?.p !== p || $("learnOffMsg") || $("learnFrame") !== frame) return;
+    frame.style.display = "none";
+    frame.insertAdjacentHTML("afterend", `<p class="learn-empty" id="learnOffMsg">📵 이 페이지는 아직 이 기기에 저장되지 않아서 인터넷이 없을 때는 열 수 없어요. 인터넷에 연결된 상태에서 공부 탭을 한 번 열어 두면 다음부터는 인터넷 없이도 열려요.</p>`);
+  }).catch(() => {});
+}
 const learnSrc = (p, embed = true) => p.page ? p.page + (embed ? "?embed=1" : "") : `vocab.html${embed ? "?embed=1" : ""}#${p.id}`;
 function learnSubject() {
   let id = null;
@@ -1576,7 +1634,8 @@ function learnRowsHtml(cur) {
   const at = learnFind(cur);
   return `
     <div class="study-row learn-subjects">
-      ${LEARN_SUBJECTS.map((s) => `<button class="study-btn${at?.s === s ? " primary" : ""}" data-learn="s:${s.id}">${esc(s.name)}</button>`).join("")}
+      ${learnList().map((s) => `<button class="study-btn${at?.s === s ? " primary" : ""}${learnIsMine(s) ? "" : " learn-other"}" data-learn="s:${s.id}"${learnIsMine(s) ? "" : ' title="듣지 않는 과목"'}>${esc(s.name)}</button>`).join("")}
+      ${learnPeekBtn()}
     </div>
     ${at ? `<div class="study-row learn-subjects learn-parts">
       ${at.s.parts.map((p) => `<button class="study-btn${p === at.p ? " on" : ""}" data-learn="${p.id}" title="${esc(p.sub)}">${esc(p.name)}</button>`).join("")}
@@ -1587,9 +1646,10 @@ function learnRowsHtml(cur) {
 // '공부' 제목 아래 한 줄: 넓은 화면용 노트(wide)면 PC · 아이패드 권장을 강조 (폰은 제목 줄이 숨겨져 있어 파트 줄 아래 .learn-hint-m 에 한 번 더)
 function learnHint(at) { return !at ? "공부할 과목을 골라요" : at.s.wide ? `<b class="learn-wide">💻 PC · 아이패드 권장</b> 노트가 넓어서 큰 화면에서 보기 좋아요` : "과목과 파트를 위에서 골라요"; }
 function renderLearn(pick) {
+  if (pick === "peek:on" || pick === "peek:off") { learnPeek = pick === "peek:on"; pick = undefined; }
   // 과목을 고르면 그 과목에서 마지막으로 보던 파트를, 처음이면 첫 파트를 엽니다
   if (pick?.startsWith("s:")) {
-    const s = LEARN_SUBJECTS.find((x) => x.id === pick.slice(2));
+    const s = learnList().find((x) => x.id === pick.slice(2));
     let last = null;
     try { last = localStorage.getItem(LEARN_KEY + "-" + s?.id); } catch {}
     pick = (s?.parts.find((x) => x.id === last) || s?.parts[0])?.id;
@@ -1612,6 +1672,7 @@ function renderLearn(pick) {
     const src = learnSrc(at.p), samePage = src.split(/[?#]/)[0] === (frame.getAttribute("src") || "").split(/[?#]/)[0];
     if (!samePage) frame.src = src;
     else if (src.startsWith("vocab.html")) { try { frame.contentWindow.vocabSubject(cur); } catch { frame.src = src; } }
+    learnOfflineCheck(at.p);
     return;
   }
   $("studyView").innerHTML = `
@@ -1625,12 +1686,14 @@ function renderLearn(pick) {
     <div id="learnRows">${learnRowsHtml(cur)}</div>
     ${at
       ? `<iframe id="learnFrame" class="learn-frame${fill ? " fill" : ""}" src="${learnSrc(at.p)}" title="공부"${fill ? "" : ' scrolling="no"'}></iframe>`
-      : `<div class="learn-pick">${LEARN_SUBJECTS.map((s) => `
-          <button class="asg-card learn-card" data-learn="s:${s.id}">
-            <span><span class="asg-title">${esc(s.name)}</span><span class="study-sub">${esc(s.parts.map((p) => p.name).join(" · "))}</span></span>
+      : `<div class="learn-pick">${!learnList().length ? `<p class="learn-empty">듣는 과목의 공부 자료가 아직 없어요. 위의 다른 과목 구경으로 둘러볼 수 있어요.</p>` : ""}${learnList().map((s) => `
+          <button class="asg-card learn-card${learnIsMine(s) ? "" : " learn-other"}" data-learn="s:${s.id}">
+            <span><span class="asg-title">${esc(s.name)}</span><span class="study-sub">${esc(s.parts.map((p) => p.name).join(" · "))}${learnIsMine(s) ? "" : " · 듣지 않는 과목"}</span></span>
           </button>`).join("")}</div>`}
 `;
   bind();
+  if (at) learnOfflineCheck(at.p);
+  learnPrefetch();
 }
 
 // ---------- 급식 ----------
@@ -2246,12 +2309,12 @@ function deadlineStripHtml() {
   </div>`;
 }
 
-// 할 일 칸: 달력에 놓을 수 없는(날짜 없는) 할 일과 오늘 할 일 · 기한 지난 할 일. 날짜 있는 할 일은 달력에 있습니다
+// 할 일 칸: 오늘 할 일(맨 위) · 기한 지난 할 일 · 달력에 놓을 수 없는(날짜 없는) 할 일. 날짜 있는 할 일은 달력에 있습니다
 const TQ_MAX = 3;   // 달력이 너무 아래로 밀리지 않게 몇 개만. 나머지는 'n개 더 보기'
 function quickTodos() {
   const now = new Date();
   return allTodos().filter((t) => !t.done && (!t.due_on || isTodayTodo(t) || todoDueAt(t.due_on, t.due_time) < now))
-    .sort((a, b) => (!!b.due_on - !!a.due_on) || (a.due_on || "").localeCompare(b.due_on || "") || a.created_at.localeCompare(b.created_at));
+    .sort((a, b) => (isTodayTodo(b) - isTodayTodo(a)) || (!!b.due_on - !!a.due_on) || (a.due_on || "").localeCompare(b.due_on || "") || a.created_at.localeCompare(b.created_at));   // 오늘 할 일 → 기한 지남 → 날짜 없음
 }
 function todoBoxHtml() {
   if (!cache.todos) return "";
