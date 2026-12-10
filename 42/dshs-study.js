@@ -1489,6 +1489,43 @@ window.learnBookmarks = {
   },
 };
 
+// ---------- 공부: 퀴즈 답 신고 (feedback) ----------
+// 퀴즈 페이지(chem.html, iframe)가 사이트의 로그인 연결로 '답이 이상해요'를 관리자에게 보내고 그 답장을 읽습니다.
+// 따로 연 창은 페이지가 직접 REST 로 보냅니다. 데모에서는 보내지 않습니다.
+window.learnQuiz = {
+  async who() {
+    if (!sb) await sbWait;
+    return me && !DEMO ? { sid: me.student_id || null, admin: !!me.is_admin } : null;
+  },
+  async report(body) {
+    if (DEMO) return { error: { message: "demo" } };
+    if (!sb) await sbWait;
+    if (!me) return { error: { message: "login required" } };
+    return sb.from("feedback").insert({ kind: "bug", body });
+  },
+  // 이 퀴즈로 내가 보낸 신고(본문이 prefix 로 시작)와 그 답장
+  async myReports(prefix) {
+    if (DEMO) return { data: { feedback: [], replies: [] } };
+    if (!sb) await sbWait;
+    if (!me) return { error: { message: "login required" } };
+    const { data: fb, error } = await sb.from("feedback").select("id, body, created_at").eq("user_id", me.id)
+      .like("body", prefix + "%").order("created_at");
+    if (error) return { error };
+    const ids = fb.map((f) => f.id);
+    const { data: re } = ids.length
+      ? await sb.from("feedback_replies").select("id, feedback_id, body, from_admin, admin_no, created_at, seen_at").in("feedback_id", ids).order("created_at")
+      : { data: [] };
+    return { data: { feedback: fb, replies: re || [] } };
+  },
+  // 퀴즈 화면에서 관리자 답장을 봤으면 읽음으로 (💬 빨간 점도 함께 지움)
+  async markSeen() {
+    if (DEMO || !me) return;
+    if (!sb) await sbWait;
+    const { error } = await sb.rpc("mark_feedback_replies_seen");
+    if (!error) { fbCheckedAt = 0; checkFbReplies(); }
+  },
+};
+
 // ---------- 공부 ----------
 // 과목을 고르면 그 과목 단어장(vocab.html)을 아래에 띄웁니다. 단어장 안의 탭(학습 · 퀴즈 · 빈칸 · 배열 · 셀프 · 북마크)은
 // vocab.html 이 그리고, 기록 · 북마크는 이 기기에만 남습니다(localStorage). 과목을 늘리려면 vocab.html 의 SUBJECTS 와 여기에 함께 넣습니다.
@@ -1547,6 +1584,7 @@ const LEARN_SUBJECTS = [
   { id: "bio", name: "일반생물학", course: "일반생물학", parts: [
     { id: "bio", name: "손희창T", sub: "Ch17 유전자 발현 · Ch18 유전자 발현 조절 핵심 기작 애니메이션", page: "bio.html" },
     { id: "bio2", name: "장은영T", sub: "Ch20 유전체 · Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화 정리 · 직접 해 보기", page: "bio2.html" },
+    { id: "biovocab", name: "영단어", sub: "Ch17 · 18 · 20~23 영어 단어 — 목록 가리기 · 카드 · 직접 쓰는 테스트 · 캠벨 예문", page: "bio-vocab.html" },
   ] },
   { id: "calc", name: "미적분학Ⅱ", course: "미적분학2", wide: true, parts: [
     { id: "calc", name: "문세현T", sub: "14단원 · 15단원 · 팽창률 · 증명 정리 노트", page: "calc.html" },
