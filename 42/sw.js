@@ -1,6 +1,6 @@
 // 나의 시간표 — 서비스 워커
 // 시간표 내용을 바꾼 뒤에는 아래 CACHE 버전 숫자를 꼭 올려주세요.
-const CACHE = 'dshs-study-v399-p202612141055';
+const CACHE = 'dshs-study-v406-p202612141533';
 
 const SHELL = [
   './',
