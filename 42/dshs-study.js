@@ -1587,7 +1587,7 @@ const LEARN_SUBJECTS = [
     { id: "bio2", name: "장은영T", sub: "Ch20 유전체 · Ch21 진화 · Ch22 계통발생 · Ch23 개체군의 진화 정리 · 직접 해 보기", page: "bio2.html" },
     { id: "biovocab", name: "영단어", sub: "Ch17 · 18 · 20~23 영어 단어 — 목록 가리기 · 카드 · 직접 쓰는 테스트 · 캠벨 예문", page: "bio-vocab.html" },
   ] },
-  { id: "calc", name: "미적분학Ⅱ", course: "미적분학2", wide: true, parts: [
+  { id: "calc", name: "미적분학Ⅱ", course: "미적분학2", done: true, wide: true, parts: [
     { id: "calc", name: "문세현T", sub: "14단원 · 15단원 · 팽창률 · 증명 정리 노트", page: "calc.html" },
     { id: "calc2", name: "전경아T", sub: "벡터장 미적분학 · 개념의 흐름 노트", page: "calc2.html" },
   ] },
@@ -1606,7 +1606,7 @@ const LEARN_SUBJECTS = [
     { id: "lang", name: "문법", sub: "단어의 형성 · 직접 구성 요소 · 단어의 의미 · 문장 성분 — 기말 프린트 1~10쪽", page: "lang.html" },
   ] },
   // 일반화학: 학번(학년 x · 반 y · 번호 z)이 숫자로 들어가는 퀴즈의 답 확인 (chem.html). course 는 배열이면 그중 하나라도 들으면 보임
-  { id: "chem", name: "일반화학", course: ["일반화학1", "일반화학2"], parts: [
+  { id: "chem", name: "일반화학", course: ["일반화학1", "일반화학2"], done: true, parts: [
     { id: "chem", name: "xyz 퀴즈", sub: "학번으로 x · y · z 를 넣은 Q1~Q20 답 · 풀이 확인 (결합 · 열역학 제1법칙 · 엔트로피)", page: "chem.html" },
   ] },
   // 인공지능정보: 기말 = AI 기초 학습노트 [문제 20] (10 · 14 · 16 · 17 · 20 빼고) + AICE 모의고사 2회 (ai.html)
